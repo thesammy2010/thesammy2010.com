@@ -1,5 +1,5 @@
 import React from "react"
-import { Link, useParams, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 
 import {
     HeadToHead,
@@ -22,6 +22,7 @@ import ProfilePicture from "../../components/squash/ProfilePicture"
 import ColourPreference from "../../components/squash/ColourPreference"
 import ServePreference from "../../components/squash/ServePreference"
 import BlockPlayer from "../../components/squash/BlockPlayer"
+import GuestTools from "../../components/squash/GuestTools"
 import SquashPage from "../../components/squash/SquashPage"
 import { RATING_SETTLED_AFTER, ratingToGo, winRate } from "../../components/squash/format"
 import MatchRecord from "../../components/squash/MatchRecord"
@@ -232,6 +233,7 @@ function Records({ stats, id, meId, name }: { stats: PlayerStats; id: string; me
 
 export default function PlayerDetail() {
     const { id = "" } = useParams()
+    const navigate = useNavigate()
 
     const { state, refreshing, reload } = useSquashLoad<PlayerData>(async () => {
         const [player, players, stats, matches] = await Promise.all([
@@ -274,8 +276,19 @@ export default function PlayerDetail() {
                                 <DisplayName key={player.id} player={player} onSaved={reload} />
                             </div>
                         )}
-                        {me && player.id !== me.id && <BlockPlayer key={player.id} player={player} />}
+                        {me && player.id !== me.id && player.user_id !== null && (
+                            <BlockPlayer key={player.id} player={player} />
+                        )}
                     </div>
+                    {player.user_id === null && (
+                        <GuestTools
+                            key={`guest-${player.id}`}
+                            guest={player}
+                            players={players}
+                            me={me}
+                            onMerged={(into) => navigate(`/squash/players/${into.id}`)}
+                        />
+                    )}
                     <ServePreference key={player.id} player={player} mine={player.id === me?.id} />
                     <ColourPreference key={`colours-${player.id}`} player={player} mine={player.id === me?.id} />
 
