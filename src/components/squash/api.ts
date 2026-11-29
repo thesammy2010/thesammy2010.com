@@ -446,6 +446,40 @@ export interface RatingMethod {
     changes: { version: number; date: string; summary: string }[]
 }
 
+export interface FriendRequest {
+    // Who it's from, or to
+    player: Player
+    created_at: string
+}
+
+// The caller's friends by name, then requests to them and from them, latest first
+export interface Friends {
+    friends: Player[]
+    incoming: FriendRequest[]
+    outgoing: FriendRequest[]
+}
+
+export interface Invite {
+    // The last part of the link
+    code: string
+    // The link to share, to this website's invite page
+    url: string
+    // Where someone without the app gets it: TestFlight for now
+    get_app_url: string
+    created_at: string
+}
+
+// Whose invite a code is, shown before asking them to be friends
+export interface InviteOwner {
+    name: string
+    picture_url?: string | null
+    is_you: boolean
+    is_friend: boolean
+    request_pending: boolean
+}
+
+export type FriendRequestOutcome = "requested" | "friends" | "already_friends"
+
 // Matches the API's DEFAULT_DB_PAGE_SIZE: a shorter page is the last one.
 export const MATCHES_PAGE_SIZE = 50
 
@@ -695,6 +729,24 @@ export const squashApi = {
         request<AdminFeedback[]>("GET", "/feedback", "Failed to load the feedback", { query: filters }),
     resolveFeedback: (id: string) =>
         request<AdminFeedback>("POST", `/feedback/${id}/resolve`, "Failed to resolve the feedback"),
+    friends: () => request<Friends>("GET", "/friends", "Failed to load your friends"),
+    // The caller's invite link, made the first time it's asked for
+    invite: () => request<Invite>("GET", "/invite", "Failed to load your invite link"),
+    // A new link; the old one stops working
+    newInvite: () => request<Invite>("POST", "/invite", "Failed to make a new invite link"),
+    // 404 for one replaced or unknown
+    lookUpInvite: (code: string) =>
+        request<InviteOwner>("GET", `/invites/${encodeURIComponent(code)}`, "That invite has expired"),
+    sendFriendRequest: (code: string) =>
+        request<{ outcome: FriendRequestOutcome; player: Player }>(
+            "POST",
+            `/invites/${encodeURIComponent(code)}`,
+            "Failed to send the friend request"
+        ),
+    acceptFriend: (playerId: string) =>
+        request<Friends>("POST", `/friends/${playerId}/accept`, "Failed to accept the request"),
+    // Declines, withdraws or unfriends, whichever there is
+    removeFriend: (playerId: string) => request<void>("DELETE", `/friends/${playerId}`, "Failed to remove them"),
     // The box the server chose to start their hand from, for every scorer
     // to show. 409 against an old version, like a rally.
     chooseBox: (id: string, box: Box, version: number) =>

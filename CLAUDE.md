@@ -44,6 +44,13 @@ squash group's pages under `/squash`. All of them talk to
   works out itself from matches filters with `counts()` in `api.ts`, as the
   API's own figures do. `ConfirmResult` on a match page confirms or disputes
   it, and Home lists `resultsToConfirm`.
+- Friends are `/squash/friends` (`pages/squash/Friends.tsx`) and invite
+  links `/squash/invite/:code` (`Invite.tsx`), which also say where to get
+  the app (`GET_APP_URL` in `components/squash/friends.ts`, the public
+  TestFlight link until the App Store; `REACT_APP_SQUASH_GET_APP_URL`
+  replaces it). `public/.well-known/apple-app-site-association` lets the
+  app open those links itself; Pages serves it because the deploy adds
+  `.nojekyll`. Friends don't change what's shown until the API's 2.0.0.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
   roles. Squash is for players, plus admins who don't play.
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's
