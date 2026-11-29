@@ -2915,3 +2915,16 @@ select.squash-pill,
 .squash-invite-owner .squash-card-title {
     margin: 0;
 }
+
+.squash-block-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 420px;
+    text-align: center;
+}
+
+.squash-block-player .squash-friend-actions {
+    margin-left: 0;
+}
