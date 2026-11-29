@@ -96,9 +96,6 @@ export interface MatchInput {
     notes: string | null
     // Left out of the ratings, though everyone sees it and it counts in stats
     is_unranked: boolean
-    // The same, as the API named it when only a match's players saw how a
-    // "private" one went; sent too, as an API from before reads it
-    is_private?: boolean
     // Advanced tracking: whether the scorers follow which service box each
     // serve is from, and the referee's calls (lets, strokes and no lets).
     // Missing from an API from before, which called it tracks_box and only
@@ -115,7 +112,8 @@ export interface Match extends MatchInput {
     venue: string | null
     // From when a match could be private and the caller not in it: only who
     // played and when were given. Always false from the API now
-    hidden: boolean
+    // Always false from the API before 2.0.0; gone since
+    hidden?: boolean
     games: Game[]
     side1_games: number | null
     side2_games: number | null

@@ -53,7 +53,7 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
     const [newVenue, setNewVenue] = useState("")
     const canAddVenue = useCanAccess("POST", "/squash/venues")
     const [notes, setNotes] = useState(match?.notes ?? "")
-    const [isUnranked, setIsUnranked] = useState(match?.is_unranked ?? match?.is_private ?? false)
+    const [isUnranked, setIsUnranked] = useState(match?.is_unranked ?? false)
     const [tracking, setTracking] = useState(match ? advancedTracking(match) : true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -152,7 +152,6 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                 best_of: bestOf === "" ? null : Number(bestOf),
                 notes: notes.trim() || null,
                 is_unranked: isUnranked,
-                is_private: isUnranked,
                 advanced_tracking: tracking,
                 tracks_box: tracking,
                 players: slots.flatMap((side, i) =>
