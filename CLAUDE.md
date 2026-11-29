@@ -49,7 +49,7 @@ squash group's pages under `/squash`. All of them talk to
   the app (`GET_APP_URL` in `components/squash/friends.ts`, the public
   TestFlight link until the App Store; `REACT_APP_SQUASH_GET_APP_URL`
   replaces it). `public/.well-known/apple-app-site-association` lets the
-  app open those links itself; Pages serves it because the deploy adds
+  app open those links, and `/squash/claim/*`, itself; Pages serves it because the deploy adds
   `.nojekyll`. Friends don't change what's shown until the API's 2.0.0.
   The Friends page also has Show me to everyone (`is_public`), Find
   players (public ones) and Blocked; `BlockPlayer` is on others' player

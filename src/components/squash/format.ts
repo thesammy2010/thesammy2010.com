@@ -21,7 +21,6 @@ export function toInput(match: Match, changes: Partial<MatchInput> = {}): MatchI
         best_of: match.best_of,
         notes: match.notes,
         is_unranked: match.is_unranked,
-        is_private: match.is_unranked,
         advanced_tracking: advancedTracking(match),
         tracks_box: advancedTracking(match),
         players: match.players,

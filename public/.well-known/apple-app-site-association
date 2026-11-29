@@ -7,6 +7,10 @@
                     {
                         "/": "/squash/invite/*",
                         "comment": "Invite links open in How2Squash when it's installed"
+                    },
+                    {
+                        "/": "/squash/claim/*",
+                        "comment": "And a guest's links to claim their matches"
                     }
                 ]
             }
