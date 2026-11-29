@@ -66,6 +66,8 @@ squash group's pages under `/squash`. All of them talk to
   someone with no friends; the Friends page suggests friends of friends;
   and someone not in the group joins through an invite (`JoinThrough` in
   `Invite.tsx`, the API's `/invites/{code}/join`).
+- The Players tab (everyone in the group) is for admins only; players
+  get Friends, and a player's page links back there.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
   roles. Squash is for players, plus admins who don't play.
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's

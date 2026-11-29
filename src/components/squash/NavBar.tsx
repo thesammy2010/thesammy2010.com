@@ -52,7 +52,11 @@ export default function SquashNavBar() {
     const [menuOpen, setMenuOpen] = useState(false)
     const simple = useSimpleView()
     const withoutFriends = useWithoutFriends()
-    const links = withoutFriends ? LINKS.filter((link) => WITHOUT_FRIENDS.has(link.to)) : LINKS
+    // Everyone in the group is for admins, who manage it; players have Friends
+    const isAdmin = useCanAccess("POST", "/squash/players")
+    const links = (withoutFriends ? LINKS.filter((link) => WITHOUT_FRIENDS.has(link.to)) : LINKS).filter(
+        (link) => isAdmin || link.to !== "/squash/players"
+    )
 
     // A link tap should close the mobile menu rather than leave it open over
     // the page it just navigated to.
