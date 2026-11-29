@@ -37,6 +37,9 @@ export interface Player {
     is_public?: boolean
     // For a guest (no user_id) a player added, who added them
     added_by_id?: string | null
+    // Whether they're the caller's friend, once friends decide who's seen;
+    // null (or missing) before, which is how the website tells
+    is_friend?: boolean | null
     // Their Google profile picture, once they've signed in with Google; null
     // otherwise, or missing from an API from before
     picture_url?: string | null
@@ -63,8 +66,11 @@ export interface PlayerInput {
 }
 
 export interface MatchPlayer {
-    player_id: string
+    // Null for someone shown only as "a player": once friends decide who's
+    // seen, someone you don't know, in a match you didn't play in
+    player_id: string | null
     side: Side
+    masked?: boolean
 }
 
 export interface Game {
@@ -502,6 +508,11 @@ export interface GuestInviteOwner {
     expires_at: string
 }
 
+export interface SuggestedFriend {
+    player: Player
+    friends_in_common: number
+}
+
 export type FriendRequestOutcome = "requested" | "friends" | "already_friends"
 
 // A player who's chosen to be public, and how the caller stands with them
@@ -807,6 +818,17 @@ export const squashApi = {
         request<Player>("POST", `/players/${playerId}/merge`, "Failed to merge them", {
             body: { into_player_id: intoPlayerId }
         }),
+    // Friends of your friends you don't know yet, most in common first
+    suggestedFriends: () => request<SuggestedFriend[]>("GET", "/friends/suggested", "Failed to load suggestions"),
+    // For someone signed in but not in the group, once friends decide who's seen
+    lookUpInviteToJoin: (code: string) =>
+        request<InviteOwner>("GET", `/invites/${encodeURIComponent(code)}/join`, "That invite has expired"),
+    joinThrough: (code: string) =>
+        request<{ outcome: FriendRequestOutcome; player: Player }>(
+            "POST",
+            `/invites/${encodeURIComponent(code)}/join`,
+            "Failed to send the request"
+        ),
     // Who you've blocked, by player id
     blocks: () => request<string[]>("GET", "/blocks", "Failed to load who you've blocked"),
     // Hides their comments and picture, ends any friendship, and stops requests either way

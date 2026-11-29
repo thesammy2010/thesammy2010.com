@@ -1,7 +1,7 @@
 import { useState } from "react"
 
 import { Box, Match, Player, Rally, RallyInput, Side, squashApi, StaleMatchError } from "./api"
-import { advancedTracking, ballFor, currentGame, SIDES, sideNames, toInput } from "./format"
+import { A_PLAYER, advancedTracking, ballFor, currentGame, SIDES, sideNames, toInput } from "./format"
 import { serviceBox } from "./serve"
 import { sideColourStyle } from "./colours"
 
@@ -50,7 +50,9 @@ export default function LiveScorer({ match, rallies, players, onMatch }: Props) 
     const atGameStart = game.side1_points === 0 && game.side2_points === 0
     const picked = atGameStart && firstServer?.game === game.number ? firstServer.side : null
     const serving = picked ?? match.serving_side
-    const onSide = (side: Side) => match.players.filter((p) => p.side === side).map((p) => p.player_id)
+    // Only those with an id: the scorer always played in it, so no one's masked
+    const onSide = (side: Side) =>
+        match.players.filter((p) => p.side === side && p.player_id !== null).map((p) => p.player_id as string)
     // Who serves for a side: one chosen here, else the API's (which in
     // doubles goes round all four in turn), else the side's first player
     const serverId = (side: Side) => {
@@ -64,7 +66,8 @@ export default function LiveScorer({ match, rallies, players, onMatch }: Props) 
         return ids[0] ?? null
     }
     const playerOf = (playerId: string | null) => players.find((p) => p.id === playerId)
-    const nameOf = (playerId: string | null) => playerOf(playerId)?.name ?? "Unknown player"
+    const nameOf = (playerId: string | null) =>
+        playerId === null ? A_PLAYER : playerOf(playerId)?.name ?? "Unknown player"
     // The API's box, unless it's from before it gave one, or the side
     // picked here to serve first isn't the one it has serving
     const boxFromApi = match.can_choose_box !== undefined && (picked === null || picked === match.serving_side)

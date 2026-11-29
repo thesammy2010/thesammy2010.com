@@ -63,7 +63,17 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
     const [guestFor, setGuestFor] = useState<[number, number] | null>(null)
     const [guestName, setGuestName] = useState("")
     const [addingGuest, setAddingGuest] = useState(false)
-    const everyone = [...players, ...guests.filter((g) => !players.some((p) => p.id === g.id))]
+    // Once friends decide who's seen (is_friend given), a match can only have
+    // you, your friends and guests in it; anyone already in it stays
+    const already = new Set(match?.players.map((p) => p.player_id) ?? [])
+    const mayPlay = (p: Player) =>
+        p.is_friend === null ||
+        p.is_friend === undefined ||
+        p.is_friend ||
+        p.id === me?.id ||
+        p.user_id === null ||
+        already.has(p.id)
+    const everyone = [...players.filter(mayPlay), ...guests.filter((g) => !players.some((p) => p.id === g.id))]
 
     const addGuest = async () => {
         if (!guestFor || !guestName.trim()) {

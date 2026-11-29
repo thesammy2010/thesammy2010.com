@@ -3,6 +3,38 @@ import { Link, useLocation } from "react-router-dom"
 import "../go_heavier/NavBar.css"
 import "./Squash.css"
 import { setSimpleView, useSimpleView } from "./simple"
+import { squashApi, useSquashAccess } from "./api"
+import { useCanAccess } from "../../roles"
+
+// What someone with no friends yet is offered, once friends decide who's
+// seen: there's nothing else for them to see until they have one
+const WITHOUT_FRIENDS = new Set(["/squash/friends", "/squash/feedback"])
+
+// Whether the caller has no friends while friends decide who's seen. The
+// API says friends decide it by giving is_friend (null before); admins see
+// everything anyway.
+function useWithoutFriends(): boolean {
+    const access = useSquashAccess()
+    const isAdmin = useCanAccess("POST", "/squash/players")
+    const me = access.status === "member" ? access.me : null
+    const enforced = me !== null && me.is_friend !== null && me.is_friend !== undefined
+    const [none, setNone] = useState(false)
+    useEffect(() => {
+        if (!enforced || isAdmin) {
+            setNone(false)
+            return
+        }
+        let cancelled = false
+        squashApi.friends().then(
+            (found) => !cancelled && setNone(found.friends.length === 0),
+            () => !cancelled && setNone(false)
+        )
+        return () => {
+            cancelled = true
+        }
+    }, [enforced, isAdmin, me?.id])
+    return none
+}
 
 const LINKS = [
     { to: "/squash", label: "🏠 Home" },
@@ -19,6 +51,8 @@ export default function SquashNavBar() {
     const location = useLocation()
     const [menuOpen, setMenuOpen] = useState(false)
     const simple = useSimpleView()
+    const withoutFriends = useWithoutFriends()
+    const links = withoutFriends ? LINKS.filter((link) => WITHOUT_FRIENDS.has(link.to)) : LINKS
 
     // A link tap should close the mobile menu rather than leave it open over
     // the page it just navigated to.
@@ -48,7 +82,7 @@ export default function SquashNavBar() {
                     {menuOpen ? "✕" : "☰"}
                 </button>
                 <nav className={`navbar-links ${menuOpen ? "open" : ""}`}>
-                    {LINKS.map((link) => (
+                    {links.map((link) => (
                         <Link key={link.to} to={link.to} className={isActive(link) ? "active" : ""}>
                             {link.label}
                         </Link>

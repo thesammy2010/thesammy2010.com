@@ -29,15 +29,29 @@ export function toInput(match: Match, changes: Partial<MatchInput> = {}): MatchI
     }
 }
 
+// What someone shown only as "a player" is called: once friends decide who's
+// seen, someone you don't know, in a match you didn't play in
+export const A_PLAYER = "A player"
+
+// A match player's name: "A player" for one masked, "Unknown player" for
+// someone no longer in the list.
+export function playerName(playerId: string | null, players: Player[]): string {
+    if (playerId === null) {
+        return A_PLAYER
+    }
+    return players.find((player) => player.id === playerId)?.name ?? "Unknown player"
+}
+
 // "Leo & Alex", or "Unknown player" for someone no longer in the list.
 export function sideNames(match: Pick<Match, "players">, side: Side, players: Player[]): string {
-    const names = match.players
-        .filter((p) => p.side === side)
-        .map((p) => players.find((player) => player.id === p.player_id)?.name ?? "Unknown player")
+    const names = match.players.filter((p) => p.side === side).map((p) => playerName(p.player_id, players))
     return names.join(" & ") || EM_DASH
 }
 
-export function sideOf(match: Pick<Match, "players">, playerId: string | undefined): Side | null {
+export function sideOf(match: Pick<Match, "players">, playerId: string | null | undefined): Side | null {
+    if (playerId === null || playerId === undefined) {
+        return null
+    }
     return match.players.find((p) => p.player_id === playerId)?.side ?? null
 }
 
