@@ -252,8 +252,9 @@ export default function Friends() {
                         <h2 className="squash-title">Friends</h2>
                     </div>
                     <p className="squash-muted">
-                        Friends ask through each other's invite links. For now everyone in the group still sees
-                        everyone; from How2Squash 2.0 you'll see and play your friends.
+                        {me?.is_friend === null || me?.is_friend === undefined
+                            ? "Friends ask through each other's invite links. For now everyone in the group still sees everyone; from How2Squash 2.0 you'll see and play your friends."
+                            : "You see and play your friends. Friends ask through each other's invite links, or from Find players."}
                     </p>
 
                     <InviteCard invite={invite} onNew={setInvite} />
