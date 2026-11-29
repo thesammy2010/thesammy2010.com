@@ -54,6 +54,11 @@ squash group's pages under `/squash`. All of them talk to
   The Friends page also has Show me to everyone (`is_public`), Find
   players (public ones) and Blocked; `BlockPlayer` is on others' player
   pages. Blocking ends a friendship and stops requests either way.
+- Guests (players with no `user_id`): the match form's "Add a guest…"
+  (`squashApi.addGuest`), `GuestTools` on a guest's page (invite to claim,
+  and Merge for admins), and `/squash/claim/:code` (`Claim.tsx`), open to
+  anyone signed in, member or not. A match with one has `has_guest` and
+  never counts.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
   roles. Squash is for players, plus admins who don't play.
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's

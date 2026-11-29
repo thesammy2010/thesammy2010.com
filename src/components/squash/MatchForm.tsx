@@ -39,6 +39,9 @@ function slotsFor(format: MatchFormat, match: Match | undefined, me: Player | nu
     return [fill(1, me ? [me.id] : []), fill(2, [])]
 }
 
+// The choice in a player's list that adds a guest instead
+const ADD_GUEST = "__add_guest__"
+
 export default function MatchForm({ players, me, match, defaultFormat, onClose, onSaved }: Props) {
     const [format, setFormat] = useState<MatchFormat>(match?.format ?? defaultFormat ?? "singles")
     const [slots, setSlots] = useState<Slots>(slotsFor(match?.format ?? defaultFormat ?? "singles", match, me))
@@ -54,6 +57,32 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
     const [tracking, setTracking] = useState(match ? advancedTracking(match) : true)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    // Guests added here, someone who hasn't signed up, and the slot one's
+    // being added for
+    const [guests, setGuests] = useState<Player[]>([])
+    const [guestFor, setGuestFor] = useState<[number, number] | null>(null)
+    const [guestName, setGuestName] = useState("")
+    const [addingGuest, setAddingGuest] = useState(false)
+    const everyone = [...players, ...guests.filter((g) => !players.some((p) => p.id === g.id))]
+
+    const addGuest = async () => {
+        if (!guestFor || !guestName.trim()) {
+            return
+        }
+        setAddingGuest(true)
+        setError(null)
+        try {
+            const guest = await squashApi.addGuest(guestName.trim())
+            setGuests((current) => [...current, guest])
+            setSlot(guestFor[0], guestFor[1], guest.id)
+            setGuestFor(null)
+            setGuestName("")
+        } catch (err) {
+            setError((err as Error).message)
+        } finally {
+            setAddingGuest(false)
+        }
+    }
 
     // Every venue, so a match at one the group has stopped using keeps it;
     // only the active ones are offered otherwise.
@@ -155,25 +184,65 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                             <fieldset key={sideIndex} className={`squash-side-picker squash-side-${sideIndex + 1}`}>
                                 <legend>Side {sideIndex + 1}</legend>
                                 {side.map((playerId, slotIndex) => (
-                                    <select
-                                        key={slotIndex}
-                                        value={playerId}
-                                        onChange={(e) => setSlot(sideIndex, slotIndex, e.target.value)}
-                                        required
-                                        aria-label={`Side ${sideIndex + 1} player ${slotIndex + 1}`}
-                                    >
-                                        <option value="" disabled>
-                                            Choose a player
-                                        </option>
-                                        {players
-                                            .filter((p) => p.id === playerId || !chosen.has(p.id))
-                                            .map((p) => (
-                                                <option key={p.id} value={p.id}>
-                                                    {p.name}
-                                                    {p.id === me?.id ? " (you)" : ""}
-                                                </option>
-                                            ))}
-                                    </select>
+                                    <React.Fragment key={slotIndex}>
+                                        <select
+                                            value={playerId}
+                                            onChange={(e) => {
+                                                if (e.target.value === ADD_GUEST) {
+                                                    setGuestFor([sideIndex, slotIndex])
+                                                    return
+                                                }
+                                                setSlot(sideIndex, slotIndex, e.target.value)
+                                            }}
+                                            required
+                                            aria-label={`Side ${sideIndex + 1} player ${slotIndex + 1}`}
+                                        >
+                                            <option value="" disabled>
+                                                Choose a player
+                                            </option>
+                                            {everyone
+                                                .filter((p) => p.id === playerId || !chosen.has(p.id))
+                                                .map((p) => (
+                                                    <option key={p.id} value={p.id}>
+                                                        {p.name}
+                                                        {p.id === me?.id ? " (you)" : ""}
+                                                        {p.user_id === null ? " (guest)" : ""}
+                                                    </option>
+                                                ))}
+                                            <option value={ADD_GUEST}>＋ Add a guest…</option>
+                                        </select>
+                                        {guestFor?.[0] === sideIndex && guestFor?.[1] === slotIndex && (
+                                            <div className="squash-add-guest">
+                                                <input
+                                                    className="squash-input"
+                                                    value={guestName}
+                                                    onChange={(e) => setGuestName(e.target.value)}
+                                                    placeholder="Their name"
+                                                    aria-label="Guest's name"
+                                                    maxLength={255}
+                                                    autoFocus
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void addGuest()}
+                                                    disabled={addingGuest || !guestName.trim()}
+                                                >
+                                                    {addingGuest ? "Adding..." : "Add"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="squash-secondary-button"
+                                                    onClick={() => setGuestFor(null)}
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <p className="squash-muted">
+                                                    Someone who hasn't signed up. A match with a guest doesn't count
+                                                    towards ratings or stats; invite them from their page to claim it.
+                                                </p>
+                                            </div>
+                                        )}
+                                    </React.Fragment>
                                 ))}
                             </fieldset>
                         ))}

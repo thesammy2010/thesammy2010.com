@@ -35,6 +35,8 @@ export interface Player {
     // Shown to everyone in the group, who can ask to be friends from their
     // profile; missing from an API from before, which means not
     is_public?: boolean
+    // For a guest (no user_id) a player added, who added them
+    added_by_id?: string | null
     // Their Google profile picture, once they've signed in with Google; null
     // otherwise, or missing from an API from before
     picture_url?: string | null
@@ -138,6 +140,8 @@ export interface Match extends MatchInput {
     // The sides still to confirm it
     awaiting_sides?: Side[]
     confirms_at?: string | null
+    // A guest plays in it, so it counts for no one and waits on no confirmation
+    has_guest?: boolean
     // Whether the caller can confirm or dispute it
     can_confirm?: boolean
     version: number
@@ -482,6 +486,22 @@ export interface InviteOwner {
     request_pending: boolean
 }
 
+// A link for a guest to sign up and claim their matches
+export interface GuestInvite {
+    code: string
+    url: string
+    get_app_url: string
+    expires_at: string
+}
+
+// Who a guest's invite is for, shown before they claim it
+export interface GuestInviteOwner {
+    guest_name: string
+    inviter_name?: string | null
+    inviter_picture_url?: string | null
+    expires_at: string
+}
+
 export type FriendRequestOutcome = "requested" | "friends" | "already_friends"
 
 // A player who's chosen to be public, and how the caller stands with them
@@ -767,6 +787,26 @@ export const squashApi = {
             `/friends/${playerId}`,
             "Failed to send the friend request"
         ),
+    // Someone who hasn't signed up, to record a match with
+    addGuest: (name: string) =>
+        request<Player>("POST", "/players/guests", "Failed to add the guest", { body: { name } }),
+    // A link for a guest to claim their matches, once, for 30 days
+    inviteGuest: (playerId: string) =>
+        request<GuestInvite>("POST", `/players/${playerId}/invite`, "Failed to make an invite"),
+    // For anyone signed in, member or not; 404 once used, replaced or expired
+    lookUpGuestInvite: (code: string) =>
+        request<GuestInviteOwner>(
+            "GET",
+            `/guest-invites/${encodeURIComponent(code)}`,
+            "That invite has expired or been used"
+        ),
+    claimGuest: (code: string) =>
+        request<Player>("POST", `/guest-invites/${encodeURIComponent(code)}/claim`, "Failed to claim it"),
+    // Admin-only: moves a guest's matches to a player and deletes the guest
+    mergeGuest: (playerId: string, intoPlayerId: string) =>
+        request<Player>("POST", `/players/${playerId}/merge`, "Failed to merge them", {
+            body: { into_player_id: intoPlayerId }
+        }),
     // Who you've blocked, by player id
     blocks: () => request<string[]>("GET", "/blocks", "Failed to load who you've blocked"),
     // Hides their comments and picture, ends any friendship, and stops requests either way

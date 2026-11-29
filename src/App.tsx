@@ -38,6 +38,7 @@ import SquashGames from "./pages/squash/Games"
 import SquashFeedback from "./pages/squash/Feedback"
 import SquashFriends from "./pages/squash/Friends"
 import SquashInvite from "./pages/squash/Invite"
+import SquashClaim from "./pages/squash/Claim"
 import SquashHome from "./pages/squash/Home"
 import SquashHowItWorks from "./pages/squash/HowItWorks"
 import SquashPlayers from "./pages/squash/Players"
@@ -81,6 +82,7 @@ const App: React.FC = () => {
                         <Route path="/squash/feedback" element={<SquashFeedback />} />
                         <Route path="/squash/friends" element={<SquashFriends />} />
                         <Route path="/squash/invite/:code" element={<SquashInvite />} />
+                        <Route path="/squash/claim/:code" element={<SquashClaim />} />
                         <Route
                             path="/squash/elo"
                             element={

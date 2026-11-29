@@ -2928,3 +2928,29 @@ select.squash-pill,
 .squash-block-player .squash-friend-actions {
     margin-left: 0;
 }
+
+.squash-add-guest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.squash-add-guest .squash-input {
+    flex: 1 1 160px;
+}
+
+.squash-add-guest .squash-muted {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.squash-guest-tools .squash-friend-actions {
+    margin-left: 0;
+}
+
+.squash-guest-merge {
+    margin-top: 12px;
+    align-items: flex-end;
+}
