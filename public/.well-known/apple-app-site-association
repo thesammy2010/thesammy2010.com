@@ -1,0 +1,15 @@
+{
+    "applinks": {
+        "details": [
+            {
+                "appIDs": ["96DMF8NPMQ.com.thesammy2010.how2squash.app"],
+                "components": [
+                    {
+                        "/": "/squash/invite/*",
+                        "comment": "Invite links open in How2Squash when it's installed"
+                    }
+                ]
+            }
+        ]
+    }
+}

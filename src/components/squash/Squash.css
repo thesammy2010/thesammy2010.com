@@ -2813,3 +2813,105 @@ select.squash-pill,
 .squash-colour-swatch:disabled {
     cursor: default;
 }
+
+/* Friends and invites */
+.squash-friend-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.squash-friend-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--theme-line-e0e0e0);
+}
+
+.squash-friend-row:first-child {
+    border-top: none;
+}
+
+.squash-friend-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: var(--theme-fg-2c3e50);
+    text-decoration: none;
+    min-width: 0;
+}
+
+.squash-friend-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.squash-friend-action {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.squash-invite-link {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--theme-bg-f8f9fa, rgba(0, 0, 0, 0.04));
+    overflow-wrap: anywhere;
+}
+
+.squash-invite-card .squash-friend-actions {
+    margin-left: 0;
+}
+
+.squash-invite-qr {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.squash-invite-qr svg {
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+/* What a page shows above itself whatever its state, as wide as its cards */
+.squash-before {
+    padding-bottom: 0;
+}
+
+.squash-get-app {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.squash-get-app > div {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+.squash-get-app-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+}
+
+.squash-invite-owner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.squash-invite-owner .squash-card-title {
+    margin: 0;
+}
