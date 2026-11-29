@@ -6,6 +6,7 @@ import { Friends as FriendsData, Invite, Player, squashApi, useSquashLoad } from
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 import { formatWhen } from "../../components/squash/format"
+import { inviteLink } from "../../components/squash/friends"
 
 interface Loaded {
     friends: FriendsData
@@ -86,9 +87,10 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
     const [copied, setCopied] = useState(false)
     const [showQr, setShowQr] = useState(false)
     const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
+    const link = inviteLink(invite.code)
 
     const copy = async () => {
-        await navigator.clipboard.writeText(invite.url)
+        await navigator.clipboard.writeText(link)
         setCopied(true)
         window.setTimeout(() => setCopied(false), 2000)
     }
@@ -98,7 +100,7 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
             .share({
                 title: "Play squash with me on How2Squash",
                 text: `Be my friend on How2Squash. No app yet? Get it here: ${invite.get_app_url}`,
-                url: invite.url
+                url: link
             })
             .catch(() => undefined)
 
@@ -113,7 +115,7 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
                 .
             </p>
             <div className="squash-invite-link">
-                <code>{invite.url}</code>
+                <code>{link}</code>
             </div>
             <div className="squash-friend-actions">
                 <button type="button" className="squash-secondary-button" onClick={copy}>
@@ -136,7 +138,7 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
             </div>
             {showQr && (
                 <div className="squash-invite-qr">
-                    <QRCodeSVG value={invite.url} size={192} marginSize={2} />
+                    <QRCodeSVG value={link} size={192} marginSize={2} />
                 </div>
             )}
         </section>
