@@ -1,7 +1,15 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 
-import { FriendRequestOutcome, InviteOwner, squashApi, useSquashLoad } from "../../components/squash/api"
+import {
+    FriendRequestOutcome,
+    InviteOwner,
+    squashApi,
+    useSquashAccess,
+    useSquashLoad
+} from "../../components/squash/api"
+import SquashNavBar from "../../components/squash/NavBar"
+import RequestAccess from "../../components/squash/RequestAccess"
 import { GET_APP_URL } from "../../components/squash/friends"
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
@@ -81,11 +89,98 @@ export function SendRequest({ code, owner }: { code: string; owner: InviteOwner 
     )
 }
 
+// Someone signed in but not in the group: once friends decide who's seen,
+// asking the invite's owner to be friends also asks to join, and their
+// accepting lets them in. Before then, the API says no (403), and they ask
+// an admin as usual.
+function JoinThrough({ code }: { code: string }) {
+    const [owner, setOwner] = useState<InviteOwner | null>(null)
+    const [askAdmin, setAskAdmin] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    const [busy, setBusy] = useState(false)
+    const [sent, setSent] = useState(false)
+
+    useEffect(() => {
+        let cancelled = false
+        squashApi.lookUpInviteToJoin(code).then(
+            (found) => !cancelled && setOwner(found),
+            (err) => {
+                if (cancelled) {
+                    return
+                }
+                if ((err as { status?: number }).status === 403) {
+                    setAskAdmin(true)
+                } else {
+                    setError((err as Error).message)
+                }
+            }
+        )
+        return () => {
+            cancelled = true
+        }
+    }, [code])
+
+    if (askAdmin) {
+        return <RequestAccess />
+    }
+    const join = async () => {
+        setBusy(true)
+        setError(null)
+        try {
+            await squashApi.joinThrough(code)
+            setSent(true)
+        } catch (err) {
+            setError((err as Error).message)
+        } finally {
+            setBusy(false)
+        }
+    }
+    return (
+        <section className="squash-card squash-invite-owner">
+            {owner && (
+                <>
+                    <PlayerAvatar player={{ id: code, name: owner.name, picture_url: owner.picture_url }} size={72} />
+                    <h3 className="squash-card-title">{owner.name}</h3>
+                    {sent || owner.request_pending ? (
+                        <p>Request sent. You'll be let into the group once {owner.name} accepts.</p>
+                    ) : (
+                        <>
+                            <p className="squash-muted">
+                                invited you to How2Squash. Ask to be friends, and you're in once they accept.
+                            </p>
+                            <button type="button" onClick={join} disabled={busy}>
+                                {busy ? "Sending..." : "Ask to join and be friends"}
+                            </button>
+                        </>
+                    )}
+                </>
+            )}
+            {!owner && !error && <p className="squash-muted">Loading...</p>}
+            {error && <p className="error-message">{error}</p>}
+        </section>
+    )
+}
+
 // An invite link, /squash/invite/<code>: whose it is, and asking them to be
 // friends. The app opens these itself when it's installed.
 export default function Invite() {
     const { code = "" } = useParams()
+    const access = useSquashAccess()
     const { state, refreshing, reload } = useSquashLoad<InviteOwner>(() => squashApi.lookUpInvite(code), [code])
+
+    if (access.status === "denied") {
+        return (
+            <div className="center-container-grid">
+                <SquashNavBar />
+                <div className="page-container">
+                    <div className="squash-page">
+                        <GetTheApp />
+                        <JoinThrough code={code} />
+                    </div>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <SquashPage

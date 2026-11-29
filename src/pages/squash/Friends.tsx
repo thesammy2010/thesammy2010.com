@@ -7,6 +7,7 @@ import {
     Invite,
     Player,
     PublicPlayer,
+    SuggestedFriend,
     squashApi,
     useSquashLoad
 } from "../../components/squash/api"
@@ -19,6 +20,8 @@ interface Loaded {
     friends: FriendsData
     invite: Invite
     publicPlayers: PublicPlayer[]
+    // Friends of your friends, to ask
+    suggested: SuggestedFriend[]
     // Who you've blocked, by name
     blocked: Player[]
 }
@@ -205,13 +208,14 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
 // Your friends, requests to you and from you, and your invite link.
 export default function Friends() {
     const { state, setState, refreshing, reload } = useSquashLoad<Loaded>(async () => {
-        const [friends, invite, publicPlayers, blocked] = await Promise.all([
+        const [friends, invite, publicPlayers, blocked, suggested] = await Promise.all([
             squashApi.friends(),
             squashApi.invite(),
             squashApi.publicPlayers(),
-            loadBlocked()
+            loadBlocked(),
+            squashApi.suggestedFriends().catch(() => [])
         ])
-        return { friends, invite, publicPlayers, blocked }
+        return { friends, invite, publicPlayers, blocked, suggested }
     }, [])
 
     const setFriends = (friends: FriendsData) =>
@@ -242,7 +246,7 @@ export default function Friends() {
 
     return (
         <SquashPage state={state} refreshing={refreshing} onRefresh={reload} what="Friends">
-            {({ friends, invite, publicPlayers, blocked }, me) => (
+            {({ friends, invite, publicPlayers, blocked, suggested }, me) => (
                 <>
                     <div className="squash-header">
                         <h2 className="squash-title">Friends</h2>
@@ -323,6 +327,33 @@ export default function Friends() {
                             </ul>
                         )}
                     </section>
+
+                    {suggested.length > 0 && (
+                        <section className="squash-card">
+                            <h3 className="squash-card-title">People you may know</h3>
+                            <p className="squash-muted">Friends of your friends. They'll be asked to accept.</p>
+                            <ul className="squash-friend-list">
+                                {suggested.map(({ player, friends_in_common }) => (
+                                    <PlayerRow key={player.id} player={player}>
+                                        <span className="squash-muted">
+                                            {friends_in_common} friend{friends_in_common === 1 ? "" : "s"} in common
+                                        </span>
+                                        <ActionButton
+                                            label="Ask to be friends"
+                                            busyLabel="Asking..."
+                                            onClick={async () => {
+                                                await squashApi.askPublic(player.id)
+                                                update({
+                                                    friends: await squashApi.friends(),
+                                                    suggested: await squashApi.suggestedFriends()
+                                                })
+                                            }}
+                                        />
+                                    </PlayerRow>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
 
                     <section className="squash-card">
                         <h3 className="squash-card-title">Find players</h3>

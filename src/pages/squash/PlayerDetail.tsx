@@ -246,7 +246,9 @@ export default function PlayerDetail() {
         const opponents = new Set(
             matches.flatMap((m) => {
                 const side = m.players.find((p) => p.player_id === id)?.side
-                return m.players.filter((p) => p.side !== side).map((p) => p.player_id)
+                return m.players
+                    .filter((p) => p.side !== side && p.player_id !== null)
+                    .map((p) => p.player_id as string)
             })
         )
         return { player, players, stats, matches, opponents: Array.from(opponents) }

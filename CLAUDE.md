@@ -59,6 +59,13 @@ squash group's pages under `/squash`. All of them talk to
   and Merge for admins), and `/squash/claim/:code` (`Claim.tsx`), open to
   anyone signed in, member or not. A match with one has `has_guest` and
   never counts.
+- Once the API's `SQUASH_FRIENDS_ENFORCED` is on (players then carry
+  `is_friend`, null before): a match player can have no id (`masked`),
+  named with `playerName`/`A_PLAYER` in `format.ts`; the match form offers
+  only you, friends and guests; the nav is only Friends and Feedback for
+  someone with no friends; the Friends page suggests friends of friends;
+  and someone not in the group joins through an invite (`JoinThrough` in
+  `Invite.tsx`, the API's `/invites/{code}/join`).
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
   roles. Squash is for players, plus admins who don't play.
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's
