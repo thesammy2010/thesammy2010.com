@@ -21,6 +21,7 @@ import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import ProfilePicture from "../../components/squash/ProfilePicture"
 import ColourPreference from "../../components/squash/ColourPreference"
 import ServePreference from "../../components/squash/ServePreference"
+import BlockPlayer from "../../components/squash/BlockPlayer"
 import SquashPage from "../../components/squash/SquashPage"
 import { RATING_SETTLED_AFTER, ratingToGo, winRate } from "../../components/squash/format"
 import MatchRecord from "../../components/squash/MatchRecord"
@@ -273,6 +274,7 @@ export default function PlayerDetail() {
                                 <DisplayName key={player.id} player={player} onSaved={reload} />
                             </div>
                         )}
+                        {me && player.id !== me.id && <BlockPlayer key={player.id} player={player} />}
                     </div>
                     <ServePreference key={player.id} player={player} mine={player.id === me?.id} />
                     <ColourPreference key={`colours-${player.id}`} player={player} mine={player.id === me?.id} />

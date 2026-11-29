@@ -51,6 +51,9 @@ squash group's pages under `/squash`. All of them talk to
   replaces it). `public/.well-known/apple-app-site-association` lets the
   app open those links itself; Pages serves it because the deploy adds
   `.nojekyll`. Friends don't change what's shown until the API's 2.0.0.
+  The Friends page also has Show me to everyone (`is_public`), Find
+  players (public ones) and Blocked; `BlockPlayer` is on others' player
+  pages. Blocking ends a friendship and stops requests either way.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
   roles. Squash is for players, plus admins who don't play.
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's

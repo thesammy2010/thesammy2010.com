@@ -2,7 +2,14 @@ import React, { useState } from "react"
 import { Link } from "react-router-dom"
 import { QRCodeSVG } from "qrcode.react"
 
-import { Friends as FriendsData, Invite, Player, squashApi, useSquashLoad } from "../../components/squash/api"
+import {
+    Friends as FriendsData,
+    Invite,
+    Player,
+    PublicPlayer,
+    squashApi,
+    useSquashLoad
+} from "../../components/squash/api"
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 import { formatWhen } from "../../components/squash/format"
@@ -11,6 +18,56 @@ import { inviteLink } from "../../components/squash/friends"
 interface Loaded {
     friends: FriendsData
     invite: Invite
+    publicPlayers: PublicPlayer[]
+    // Who you've blocked, by name
+    blocked: Player[]
+}
+
+async function loadBlocked(): Promise<Player[]> {
+    const ids = new Set(await squashApi.blocks())
+    if (ids.size === 0) {
+        return []
+    }
+    return (await squashApi.players(true)).filter((player) => ids.has(player.id))
+}
+
+// Whether you're shown to everyone, who can then ask to be friends from your profile.
+function PublicSetting({ me }: { me: Player }) {
+    const [isPublic, setIsPublic] = useState(me.is_public ?? false)
+    const [saving, setSaving] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+
+    const choose = async (next: boolean) => {
+        setSaving(true)
+        setError(null)
+        try {
+            setIsPublic((await squashApi.setMyPreferences({ is_public: next })).is_public ?? next)
+        } catch (err) {
+            setError((err as Error).message)
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    return (
+        <section className="squash-card">
+            <label className="squash-checkbox">
+                <input
+                    type="checkbox"
+                    checked={isPublic}
+                    disabled={saving}
+                    onChange={(event) => void choose(event.target.checked)}
+                />
+                Show me to everyone
+            </label>
+            <p className="squash-muted">
+                {isPublic
+                    ? "Everyone in the group can find you under Find players and ask to be your friend."
+                    : "Only people with your invite link can ask to be your friend."}
+            </p>
+            {error && <p className="error-message">{error}</p>}
+        </section>
+    )
 }
 
 // A button that does something with the API, showing it's busy and any
@@ -147,10 +204,15 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
 
 // Your friends, requests to you and from you, and your invite link.
 export default function Friends() {
-    const { state, setState, refreshing, reload } = useSquashLoad<Loaded>(
-        async () => ({ friends: await squashApi.friends(), invite: await squashApi.invite() }),
-        []
-    )
+    const { state, setState, refreshing, reload } = useSquashLoad<Loaded>(async () => {
+        const [friends, invite, publicPlayers, blocked] = await Promise.all([
+            squashApi.friends(),
+            squashApi.invite(),
+            squashApi.publicPlayers(),
+            loadBlocked()
+        ])
+        return { friends, invite, publicPlayers, blocked }
+    }, [])
 
     const setFriends = (friends: FriendsData) =>
         setState((current) =>
@@ -164,10 +226,23 @@ export default function Friends() {
         await squashApi.removeFriend(playerId)
         setFriends(await squashApi.friends())
     }
+    const update = (data: Partial<Loaded>) =>
+        setState((current) =>
+            current.status === "ready" ? { ...current, data: { ...current.data, ...data } } : current
+        )
+    // Blocking ends any friendship or request, so all of it's loaded again
+    const blockChanged = async () => {
+        const [friends, publicPlayers, blocked] = await Promise.all([
+            squashApi.friends(),
+            squashApi.publicPlayers(),
+            loadBlocked()
+        ])
+        update({ friends, publicPlayers, blocked })
+    }
 
     return (
         <SquashPage state={state} refreshing={refreshing} onRefresh={reload} what="Friends">
-            {({ friends, invite }) => (
+            {({ friends, invite, publicPlayers, blocked }, me) => (
                 <>
                     <div className="squash-header">
                         <h2 className="squash-title">Friends</h2>
@@ -178,6 +253,7 @@ export default function Friends() {
                     </p>
 
                     <InviteCard invite={invite} onNew={setInvite} />
+                    {me && <PublicSetting key={me.id} me={me} />}
 
                     {friends.incoming.length > 0 && (
                         <section className="squash-card">
@@ -194,6 +270,16 @@ export default function Friends() {
                                             label="Decline"
                                             busyLabel="Declining..."
                                             onClick={() => removed(player.id)}
+                                        />
+                                        <ActionButton
+                                            label="Block"
+                                            busyLabel="Blocking..."
+                                            confirm={`Block ${player.name}?`}
+                                            danger
+                                            onClick={async () => {
+                                                await squashApi.block(player.id)
+                                                await blockChanged()
+                                            }}
                                         />
                                     </PlayerRow>
                                 ))}
@@ -237,6 +323,63 @@ export default function Friends() {
                             </ul>
                         )}
                     </section>
+
+                    <section className="squash-card">
+                        <h3 className="squash-card-title">Find players</h3>
+                        {publicPlayers.length === 0 ? (
+                            <p className="squash-muted">
+                                Nobody else has chosen to be shown to everyone yet. Share your invite link instead.
+                            </p>
+                        ) : (
+                            <ul className="squash-friend-list">
+                                {publicPlayers.map(({ player, is_friend, request_pending }) => (
+                                    <PlayerRow key={player.id} player={player}>
+                                        {is_friend ? (
+                                            <span className="squash-muted">Friends</span>
+                                        ) : request_pending ? (
+                                            <span className="squash-muted">Request waiting</span>
+                                        ) : (
+                                            <ActionButton
+                                                label="Ask to be friends"
+                                                busyLabel="Asking..."
+                                                onClick={async () => {
+                                                    await squashApi.askPublic(player.id)
+                                                    update({
+                                                        friends: await squashApi.friends(),
+                                                        publicPlayers: await squashApi.publicPlayers()
+                                                    })
+                                                }}
+                                            />
+                                        )}
+                                    </PlayerRow>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+
+                    {blocked.length > 0 && (
+                        <section className="squash-card">
+                            <h3 className="squash-card-title">Blocked</h3>
+                            <p className="squash-muted">
+                                You don't see their comments or pictures, and neither of you can ask the other to be
+                                friends. They aren't told.
+                            </p>
+                            <ul className="squash-friend-list">
+                                {blocked.map((player) => (
+                                    <PlayerRow key={player.id} player={player}>
+                                        <ActionButton
+                                            label="Unblock"
+                                            busyLabel="Unblocking..."
+                                            onClick={async () => {
+                                                await squashApi.unblock(player.id)
+                                                await blockChanged()
+                                            }}
+                                        />
+                                    </PlayerRow>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                 </>
             )}
         </SquashPage>

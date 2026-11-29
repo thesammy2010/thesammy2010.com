@@ -32,6 +32,9 @@ export interface Player {
     // null, or missing from an API from before, for none
     primary_colour?: string | null
     secondary_colour?: string | null
+    // Shown to everyone in the group, who can ask to be friends from their
+    // profile; missing from an API from before, which means not
+    is_public?: boolean
     // Their Google profile picture, once they've signed in with Google; null
     // otherwise, or missing from an API from before
     picture_url?: string | null
@@ -47,6 +50,7 @@ export interface PlayerPreferences {
     preferred_box?: Box | null
     primary_colour?: string | null
     secondary_colour?: string | null
+    is_public?: boolean
 }
 
 export interface PlayerInput {
@@ -480,6 +484,13 @@ export interface InviteOwner {
 
 export type FriendRequestOutcome = "requested" | "friends" | "already_friends"
 
+// A player who's chosen to be public, and how the caller stands with them
+export interface PublicPlayer {
+    player: Player
+    is_friend: boolean
+    request_pending: boolean
+}
+
 // Matches the API's DEFAULT_DB_PAGE_SIZE: a shorter page is the last one.
 export const MATCHES_PAGE_SIZE = 50
 
@@ -747,6 +758,20 @@ export const squashApi = {
         request<Friends>("POST", `/friends/${playerId}/accept`, "Failed to accept the request"),
     // Declines, withdraws or unfriends, whichever there is
     removeFriend: (playerId: string) => request<void>("DELETE", `/friends/${playerId}`, "Failed to remove them"),
+    // Public players, by name, leaving out you and anyone blocked either way
+    publicPlayers: () => request<PublicPlayer[]>("GET", "/friends/public", "Failed to load public players"),
+    // Asks a public player without an invite; 404 for anyone not public
+    askPublic: (playerId: string) =>
+        request<{ outcome: FriendRequestOutcome; player: Player }>(
+            "POST",
+            `/friends/${playerId}`,
+            "Failed to send the friend request"
+        ),
+    // Who you've blocked, by player id
+    blocks: () => request<string[]>("GET", "/blocks", "Failed to load who you've blocked"),
+    // Hides their comments and picture, ends any friendship, and stops requests either way
+    block: (playerId: string) => request<void>("PUT", `/blocks/${playerId}`, "Failed to block them"),
+    unblock: (playerId: string) => request<void>("DELETE", `/blocks/${playerId}`, "Failed to unblock them"),
     // The box the server chose to start their hand from, for every scorer
     // to show. 409 against an old version, like a rally.
     chooseBox: (id: string, box: Box, version: number) =>
