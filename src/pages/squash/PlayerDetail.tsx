@@ -23,6 +23,7 @@ import ColourPreference from "../../components/squash/ColourPreference"
 import ServePreference from "../../components/squash/ServePreference"
 import BlockPlayer from "../../components/squash/BlockPlayer"
 import GuestTools from "../../components/squash/GuestTools"
+import { useCanAccess } from "../../roles"
 import SquashPage from "../../components/squash/SquashPage"
 import { RATING_SETTLED_AFTER, ratingToGo, winRate } from "../../components/squash/format"
 import MatchRecord from "../../components/squash/MatchRecord"
@@ -234,6 +235,7 @@ function Records({ stats, id, meId, name }: { stats: PlayerStats; id: string; me
 export default function PlayerDetail() {
     const { id = "" } = useParams()
     const navigate = useNavigate()
+    const isAdmin = useCanAccess("POST", "/squash/players")
 
     const { state, refreshing, reload } = useSquashLoad<PlayerData>(async () => {
         const [player, players, stats, matches] = await Promise.all([
@@ -259,8 +261,9 @@ export default function PlayerDetail() {
             {({ player, players, stats, opponents, matches }, me) => (
                 <>
                     <div className="squash-header">
-                        <Link className="squash-link" to="/squash/players">
-                            ← All players
+                        {/* Everyone in the group is for admins; players have Friends */}
+                        <Link className="squash-link" to={isAdmin ? "/squash/players" : "/squash/friends"}>
+                            {isAdmin ? "← All players" : "← Friends"}
                         </Link>
                     </div>
                     {/* Their picture over their name, centred, with your own
