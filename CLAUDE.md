@@ -62,8 +62,7 @@ squash group's pages under `/squash`. All of them talk to
 - Once the API's `SQUASH_FRIENDS_ENFORCED` is on (players then carry
   `is_friend`, null before): a match player can have no id (`masked`),
   named with `playerName`/`A_PLAYER` in `format.ts`; the match form offers
-  only you, friends and guests; the nav is only Friends and Feedback for
-  someone with no friends; the Friends page suggests friends of friends;
+  only you, friends and guests; the Friends page suggests friends of friends;
   and someone not in the group joins through an invite (`JoinThrough` in
   `Invite.tsx`, the API's `/invites/{code}/join`).
 - The Players tab (everyone in the group) is for admins only; players
