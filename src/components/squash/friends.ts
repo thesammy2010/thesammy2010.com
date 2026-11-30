@@ -8,3 +8,17 @@ export const GET_APP_URL = process.env.REACT_APP_SQUASH_GET_APP_URL || "https://
 export function inviteLink(code: string, origin: string = window.location.origin): string {
     return `${origin}/squash/invite/${code}`
 }
+
+// The code at the start of an invite or claim link's last part, leaving out
+// anything stuck on after it, as some apps join a shared link and its
+// message with only a space. Codes are URL-safe base64, so the first
+// character that isn't one ends it.
+export function linkCode(part: string): string {
+    let decoded = part
+    try {
+        decoded = decodeURIComponent(part)
+    } catch {
+        // Left as it came
+    }
+    return decoded.match(/^[A-Za-z0-9_-]*/)?.[0] ?? ""
+}

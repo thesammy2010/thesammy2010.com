@@ -99,8 +99,9 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
         navigator
             .share({
                 title: "Play squash with me on How2Squash",
-                text: `Be my friend on How2Squash. No app yet? Get it here: ${invite.get_app_url}`,
-                url: link
+                // The link in the text, on a line of its own: some apps join a
+                // separate link and text with only a space, gluing the text on
+                text: `Be my friend on How2Squash: ${link}\n\nNo app yet? Get it here: ${invite.get_app_url}`
             })
             .catch(() => undefined)
 
