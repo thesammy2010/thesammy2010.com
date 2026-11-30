@@ -212,8 +212,8 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
         navigator
             .share({
                 title: "Play squash with me on How2Squash",
-                text: `Be my friend on How2Squash. No app yet? Get it here: ${invite.get_app_url}`,
-                url: link
+                // The link in the text too: copying from a share sheet takes only the text
+                text: `Be my friend on How2Squash: ${link}\n\nNo app yet? Get it here: ${invite.get_app_url}`
             })
             .catch(() => undefined)
 

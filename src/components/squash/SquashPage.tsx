@@ -3,6 +3,7 @@ import React from "react"
 import SignInPrompt from "../SignInPrompt"
 import SquashNavBar from "./NavBar"
 import RequestAccess from "./RequestAccess"
+import ChooseName from "./ChooseName"
 import { LoadState, Player } from "./api"
 import "../../pages/GoHeavier.css"
 import "../go_heavier/Stats.css"
@@ -67,7 +68,13 @@ export default function SquashPage<T>({
                     </div>
                 )}
 
-                {state.status === "ready" && (
+                {state.status === "ready" && state.me?.name_chosen === false && (
+                    <div className="squash-page">
+                        <ChooseName me={state.me} />
+                    </div>
+                )}
+
+                {state.status === "ready" && state.me?.name_chosen !== false && (
                     <div className={`squash-page ${refreshing ? "refreshing" : ""}`}>
                         {children(state.data, state.me)}
                     </div>

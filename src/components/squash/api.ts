@@ -40,6 +40,9 @@ export interface Player {
     // Whether they're the caller's friend, once friends decide who's seen;
     // null (or missing) before, which is how the website tells
     is_friend?: boolean | null
+    // Whether they've chosen the name the group sees; false for someone new,
+    // who's asked first. Missing from an API from before, as chosen
+    name_chosen?: boolean
     // Their Google profile picture, once they've signed in with Google; null
     // otherwise, or missing from an API from before
     picture_url?: string | null

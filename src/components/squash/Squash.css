@@ -2954,3 +2954,20 @@ select.squash-pill,
     margin-top: 12px;
     align-items: flex-end;
 }
+
+/* Someone new choosing their name, before any squash page */
+.squash-choose-name {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.squash-choose-name .squash-title {
+    margin: 0;
+}
+
+.squash-choose-name label {
+    font-weight: 600;
+}
