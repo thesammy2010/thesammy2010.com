@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom"
 import SignInPrompt from "../../components/SignInPrompt"
 import SquashNavBar from "../../components/squash/NavBar"
 import { GuestInviteOwner, recheckSquashAccess, squashApi, useSquashAccess } from "../../components/squash/api"
-import { GET_APP_URL } from "../../components/squash/friends"
+import { GET_APP_URL, linkCode } from "../../components/squash/friends"
 import "../../pages/GoHeavier.css"
 import "../../components/squash/Squash.css"
 
@@ -12,7 +12,7 @@ import "../../components/squash/Squash.css"
 // before they signed up, becoming that player. Open to anyone signed in,
 // not only the group's players, as they aren't one yet.
 export default function Claim() {
-    const { code = "" } = useParams()
+    const code = linkCode(useParams().code ?? "")
     const access = useSquashAccess()
     const [invite, setInvite] = useState<GuestInviteOwner | null>(null)
     const [error, setError] = useState<string | null>(null)

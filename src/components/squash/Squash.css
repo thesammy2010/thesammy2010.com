@@ -2898,6 +2898,12 @@ select.squash-pill,
     min-width: 0;
 }
 
+.squash-get-app-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .squash-get-app-icon {
     width: 56px;
     height: 56px;

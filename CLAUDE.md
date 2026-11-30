@@ -45,7 +45,9 @@ squash group's pages under `/squash`. All of them talk to
   API's own figures do. `ConfirmResult` on a match page confirms or disputes
   it, and Home lists `resultsToConfirm`.
 - Friends are `/squash/friends` (`pages/squash/Friends.tsx`) and invite
-  links `/squash/invite/:code` (`Invite.tsx`), which also say where to get
+  links `/squash/invite/:code` (`Invite.tsx`), which offer Open in
+  How2Squash (`how2squash://invite/<code>`, as a universal link tapped on
+  its own page stays in the browser) and also say where to get
   the app (`GET_APP_URL` in `components/squash/friends.ts`, the public
   TestFlight link until the App Store; `REACT_APP_SQUASH_GET_APP_URL`
   replaces it). `public/.well-known/apple-app-site-association` lets the
@@ -65,6 +67,9 @@ squash group's pages under `/squash`. All of them talk to
   only you, friends and guests; the Friends page suggests friends of friends;
   and someone not in the group joins through an invite (`JoinThrough` in
   `Invite.tsx`, the API's `/invites/{code}/join`).
+- Invite and claim links are read with `linkCode` (`friends.ts`), and
+  routed with a trailing `/*`, so one with a shared message glued on after
+  a space, slashes and all, still finds its code.
 - Someone new (`name_chosen` false on their player) gets `ChooseName` in
   place of any squash page (`SquashPage`) until they save a name.
 - The Players tab (everyone in the group) is for admins only; players
