@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react"
 
 import {
     Friends as FriendsData,
+    GuestInvite,
     Invite,
     Player,
     PublicPlayer,
@@ -15,6 +16,7 @@ import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 import { formatWhen } from "../../components/squash/format"
 import { inviteLink } from "../../components/squash/friends"
+import { useCanAccess } from "../../roles"
 
 interface Loaded {
     friends: FriendsData
@@ -22,6 +24,8 @@ interface Loaded {
     publicPlayers: PublicPlayer[]
     // Friends of your friends, to ask
     suggested: SuggestedFriend[]
+    // Everyone you can see, for your guests
+    players: Player[]
     // Who you've blocked, by name
     blocked: Player[]
 }
@@ -32,6 +36,55 @@ async function loadBlocked(): Promise<Player[]> {
         return []
     }
     return (await squashApi.players(true)).filter((player) => ids.has(player.id))
+}
+
+// Guests you added, someone who hasn't signed up, each with a link to send
+// them to sign up and claim their matches.
+function GuestsCard({ guests }: { guests: Player[] }) {
+    const [invites, setInvites] = useState<Record<string, GuestInvite>>({})
+    const [copied, setCopied] = useState<string | null>(null)
+
+    if (guests.length === 0) {
+        return null
+    }
+    return (
+        <section className="squash-card">
+            <h3 className="squash-card-title">Your guests</h3>
+            <p className="squash-muted">
+                People you added to play who haven't signed up. Invite them, and their matches become theirs.
+            </p>
+            <ul className="squash-friend-list">
+                {guests.map((guest) => {
+                    const invite = invites[guest.id]
+                    return (
+                        <PlayerRow key={guest.id} player={guest}>
+                            {invite ? (
+                                <button
+                                    type="button"
+                                    className="squash-secondary-button"
+                                    onClick={async () => {
+                                        await navigator.clipboard.writeText(invite.url)
+                                        setCopied(guest.id)
+                                    }}
+                                >
+                                    {copied === guest.id ? "✓ Copied" : "Copy invite link"}
+                                </button>
+                            ) : (
+                                <ActionButton
+                                    label={`Invite ${guest.name}`}
+                                    busyLabel="Making a link..."
+                                    onClick={async () => {
+                                        const made = await squashApi.inviteGuest(guest.id)
+                                        setInvites((current) => ({ ...current, [guest.id]: made }))
+                                    }}
+                                />
+                            )}
+                        </PlayerRow>
+                    )
+                })}
+            </ul>
+        </section>
+    )
 }
 
 // Whether you're shown to everyone, who can then ask to be friends from your profile.
@@ -207,15 +260,17 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
 
 // Your friends, requests to you and from you, and your invite link.
 export default function Friends() {
+    const isAdmin = useCanAccess("POST", "/squash/players")
     const { state, setState, refreshing, reload } = useSquashLoad<Loaded>(async () => {
-        const [friends, invite, publicPlayers, blocked, suggested] = await Promise.all([
+        const [friends, invite, publicPlayers, blocked, suggested, players] = await Promise.all([
             squashApi.friends(),
             squashApi.invite(),
             squashApi.publicPlayers(),
             loadBlocked(),
-            squashApi.suggestedFriends().catch(() => [])
+            squashApi.suggestedFriends().catch(() => []),
+            squashApi.players().catch(() => [])
         ])
-        return { friends, invite, publicPlayers, blocked, suggested }
+        return { friends, invite, publicPlayers, blocked, suggested, players }
     }, [])
 
     const setFriends = (friends: FriendsData) =>
@@ -246,7 +301,7 @@ export default function Friends() {
 
     return (
         <SquashPage state={state} refreshing={refreshing} onRefresh={reload} what="Friends">
-            {({ friends, invite, publicPlayers, blocked, suggested }, me) => (
+            {({ friends, invite, publicPlayers, blocked, suggested, players }, me) => (
                 <>
                     <div className="squash-header">
                         <h2 className="squash-title">Friends</h2>
@@ -259,6 +314,14 @@ export default function Friends() {
 
                     <InviteCard invite={invite} onNew={setInvite} />
                     {me && <PublicSetting key={me.id} me={me} />}
+                    <GuestsCard
+                        guests={players.filter(
+                            (p) =>
+                                p.user_id === null &&
+                                p.is_active &&
+                                (p.added_by_id === me?.id || (isAdmin && !p.added_by_id))
+                        )}
+                    />
 
                     {friends.incoming.length > 0 && (
                         <section className="squash-card">
