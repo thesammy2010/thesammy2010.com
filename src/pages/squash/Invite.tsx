@@ -10,7 +10,7 @@ import {
 } from "../../components/squash/api"
 import SquashNavBar from "../../components/squash/NavBar"
 import RequestAccess from "../../components/squash/RequestAccess"
-import { GET_APP_URL } from "../../components/squash/friends"
+import { GET_APP_URL, linkCode } from "../../components/squash/friends"
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 
@@ -20,21 +20,28 @@ const SENT: Record<FriendRequestOutcome, string> = {
     already_friends: "You're already friends."
 }
 
-// Where to get the app, shown to everyone who opens an invite, signed in or not.
-function GetTheApp() {
+// Where to get the app, shown to everyone who opens an invite, signed in or
+// not, and a way into it for those who have it. The app's own scheme, since a
+// universal link tapped on the page it opens to stays in the browser.
+export function GetTheApp({ code }: { code: string }) {
     return (
         <section className="squash-card squash-get-app">
             <img className="squash-get-app-icon" src="/icons/how2squash-180.png" alt="" />
             <div>
                 <h3 className="squash-card-title">You've been invited to How2Squash</h3>
                 <p className="squash-muted">
-                    Score squash matches live from your phone or watch. Get the app, then open this link again on your
-                    phone, or carry on here.
+                    Score squash matches live from your phone or watch. Open this invite in the app if you have it, get
+                    the app, or carry on here.
                 </p>
             </div>
-            <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                Get the app on TestFlight
-            </a>
+            <div className="squash-get-app-actions">
+                <a className="squash-button-link" href={`how2squash://invite/${encodeURIComponent(code)}`}>
+                    Open in How2Squash
+                </a>
+                <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
+                    Get the app on TestFlight
+                </a>
+            </div>
         </section>
     )
 }
@@ -164,7 +171,7 @@ function JoinThrough({ code }: { code: string }) {
 // An invite link, /squash/invite/<code>: whose it is, and asking them to be
 // friends. The app opens these itself when it's installed.
 export default function Invite() {
-    const { code = "" } = useParams()
+    const code = linkCode(useParams().code ?? "")
     const access = useSquashAccess()
     const { state, refreshing, reload } = useSquashLoad<InviteOwner>(() => squashApi.lookUpInvite(code), [code])
 
@@ -174,7 +181,7 @@ export default function Invite() {
                 <SquashNavBar />
                 <div className="page-container">
                     <div className="squash-page">
-                        <GetTheApp />
+                        <GetTheApp code={code} />
                         <JoinThrough code={code} />
                     </div>
                 </div>
@@ -188,7 +195,7 @@ export default function Invite() {
             refreshing={refreshing}
             onRefresh={reload}
             what="the Invite"
-            before={<GetTheApp />}
+            before={<GetTheApp code={code} />}
             signInMessage="Sign in to see who invited you."
         >
             {(owner) => <SendRequest code={code} owner={owner} />}

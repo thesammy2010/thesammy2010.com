@@ -2,7 +2,7 @@ import React from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 
-import { SendRequest } from "./Invite"
+import { GetTheApp, SendRequest } from "./Invite"
 import { InviteOwner } from "../../components/squash/api"
 
 const mockSend = jest.fn()
@@ -70,5 +70,17 @@ describe("SendRequest", () => {
         show(owner({ request_pending: true }))
         expect(screen.getByText(/already a request between you/)).toBeInTheDocument()
         expect(screen.queryByRole("button", { name: "Send friend request" })).not.toBeInTheDocument()
+    })
+})
+
+describe("GetTheApp", () => {
+    it("opens the invite in the app, or gets the app", () => {
+        render(<GetTheApp code="a/b c" />)
+
+        expect(screen.getByRole("link", { name: "Open in How2Squash" })).toHaveAttribute(
+            "href",
+            "how2squash://invite/a%2Fb%20c"
+        )
+        expect(screen.getByRole("link", { name: "Get the app on TestFlight" })).toBeInTheDocument()
     })
 })

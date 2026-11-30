@@ -81,8 +81,9 @@ const App: React.FC = () => {
                         <Route path="/squash/games" element={<SquashGames />} />
                         <Route path="/squash/feedback" element={<SquashFeedback />} />
                         <Route path="/squash/friends" element={<SquashFriends />} />
-                        <Route path="/squash/invite/:code" element={<SquashInvite />} />
-                        <Route path="/squash/claim/:code" element={<SquashClaim />} />
+                        {/* With /* too, for a link with a message stuck on that has slashes in it */}
+                        <Route path="/squash/invite/:code/*" element={<SquashInvite />} />
+                        <Route path="/squash/claim/:code/*" element={<SquashClaim />} />
                         <Route
                             path="/squash/elo"
                             element={
