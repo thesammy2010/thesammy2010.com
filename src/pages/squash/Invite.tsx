@@ -10,7 +10,7 @@ import {
 } from "../../components/squash/api"
 import SquashNavBar from "../../components/squash/NavBar"
 import RequestAccess from "../../components/squash/RequestAccess"
-import { GET_APP_URL, linkCode } from "../../components/squash/friends"
+import { GET_ANDROID_APP_URL, GET_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 
@@ -24,23 +24,36 @@ const SENT: Record<FriendRequestOutcome, string> = {
 // not, and a way into it for those who have it. The app's own scheme, since a
 // universal link tapped on the page it opens to stays in the browser.
 export function GetTheApp({ code }: { code: string }) {
+    const platform = clientPlatform()
+    const mobile = platform !== "desktop"
     return (
         <section className="squash-card squash-get-app">
             <img className="squash-get-app-icon" src="/icons/how2squash-180.png" alt="" />
             <div>
                 <h3 className="squash-card-title">You've been invited to How2Squash</h3>
                 <p className="squash-muted">
-                    Score squash matches live from your phone or watch. Open this invite in the app if you have it, get
-                    the app, or carry on here.
+                    Score squash matches live from your phone or watch.{" "}
+                    {mobile
+                        ? "Open this invite in the app if you have it, get the app, or carry on here."
+                        : "Get the app, or carry on here."}
                 </p>
             </div>
             <div className="squash-get-app-actions">
-                <a className="squash-button-link" href={`how2squash://invite/${encodeURIComponent(code)}`}>
-                    Open in How2Squash
-                </a>
-                <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                    Get the app on TestFlight
-                </a>
+                {mobile && (
+                    <a className="squash-button-link" href={`how2squash://invite/${encodeURIComponent(code)}`}>
+                        Open in How2Squash
+                    </a>
+                )}
+                {platform !== "android" && (
+                    <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
+                        Get the app on TestFlight
+                    </a>
+                )}
+                {platform !== "ios" && (
+                    <a className="squash-button-link" href={GET_ANDROID_APP_URL} target="_blank" rel="noreferrer">
+                        Get the app on Android
+                    </a>
+                )}
             </div>
         </section>
     )

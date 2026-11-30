@@ -15,7 +15,7 @@ import {
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 import { formatWhen } from "../../components/squash/format"
-import { inviteLink } from "../../components/squash/friends"
+import { GET_ANDROID_APP_URL, inviteLink } from "../../components/squash/friends"
 import { useCanAccess } from "../../roles"
 
 interface Loaded {
@@ -213,7 +213,7 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
             .share({
                 title: "Play squash with me on How2Squash",
                 // The link in the text too: copying from a share sheet takes only the text
-                text: `Be my friend on How2Squash: ${link}\n\nNo app yet? Get it here: ${invite.get_app_url}`
+                text: `Be my friend on How2Squash: ${link}\n\nNo app yet? Get it on iPhone: ${invite.get_app_url} or Android: ${GET_ANDROID_APP_URL}`
             })
             .catch(() => undefined)
 
@@ -224,6 +224,10 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
                 Anyone in the group who opens it can ask to be your friend. Someone without the app is sent to{" "}
                 <a href={invite.get_app_url} target="_blank" rel="noreferrer">
                     get it on TestFlight
+                </a>{" "}
+                or{" "}
+                <a href={GET_ANDROID_APP_URL} target="_blank" rel="noreferrer">
+                    on Android
                 </a>
                 .
             </p>

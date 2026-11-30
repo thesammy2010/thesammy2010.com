@@ -74,7 +74,17 @@ describe("SendRequest", () => {
 })
 
 describe("GetTheApp", () => {
-    it("opens the invite in the app, or gets the app", () => {
+    const originalUserAgent = navigator.userAgent
+
+    afterEach(() => {
+        Object.defineProperty(navigator, "userAgent", { value: originalUserAgent, configurable: true })
+    })
+
+    it("opens the invite in the app and shows TestFlight on iOS", () => {
+        Object.defineProperty(navigator, "userAgent", {
+            value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
+            configurable: true
+        })
         render(<GetTheApp code="a/b c" />)
 
         expect(screen.getByRole("link", { name: "Open in How2Squash" })).toHaveAttribute(
@@ -82,5 +92,33 @@ describe("GetTheApp", () => {
             "how2squash://invite/a%2Fb%20c"
         )
         expect(screen.getByRole("link", { name: "Get the app on TestFlight" })).toBeInTheDocument()
+        expect(screen.queryByRole("link", { name: "Get the app on Android" })).not.toBeInTheDocument()
+    })
+
+    it("opens the invite in the app and shows Android on Android", () => {
+        Object.defineProperty(navigator, "userAgent", {
+            value: "Mozilla/5.0 (Linux; Android 14; Pixel 8)",
+            configurable: true
+        })
+        render(<GetTheApp code="a/b c" />)
+
+        expect(screen.getByRole("link", { name: "Open in How2Squash" })).toHaveAttribute(
+            "href",
+            "how2squash://invite/a%2Fb%20c"
+        )
+        expect(screen.queryByRole("link", { name: "Get the app on TestFlight" })).not.toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
+    })
+
+    it("hides the open-in-app link and shows both platforms on desktop", () => {
+        Object.defineProperty(navigator, "userAgent", {
+            value: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+            configurable: true
+        })
+        render(<GetTheApp code="a/b c" />)
+
+        expect(screen.queryByRole("link", { name: "Open in How2Squash" })).not.toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Get the app on TestFlight" })).toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
     })
 })
