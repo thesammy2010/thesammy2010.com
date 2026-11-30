@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom"
 import SignInPrompt from "../../components/SignInPrompt"
 import SquashNavBar from "../../components/squash/NavBar"
 import { GuestInviteOwner, recheckSquashAccess, squashApi, useSquashAccess } from "../../components/squash/api"
-import { GET_APP_URL, linkCode } from "../../components/squash/friends"
+import { GET_ANDROID_APP_URL, GET_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
 import "../../pages/GoHeavier.css"
 import "../../components/squash/Squash.css"
 
@@ -13,6 +13,7 @@ import "../../components/squash/Squash.css"
 // not only the group's players, as they aren't one yet.
 export default function Claim() {
     const code = linkCode(useParams().code ?? "")
+    const platform = clientPlatform()
     const access = useSquashAccess()
     const [invite, setInvite] = useState<GuestInviteOwner | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -64,9 +65,23 @@ export default function Claim() {
                                 Score squash matches live from your phone or watch. Get the app, or carry on here.
                             </p>
                         </div>
-                        <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                            Get the app on TestFlight
-                        </a>
+                        <div className="squash-get-app-actions">
+                            {platform !== "android" && (
+                                <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
+                                    Get the app on TestFlight
+                                </a>
+                            )}
+                            {platform !== "ios" && (
+                                <a
+                                    className="squash-button-link"
+                                    href={GET_ANDROID_APP_URL}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    Get the app on Android
+                                </a>
+                            )}
+                        </div>
                     </section>
                     {access.status === "signedOut" && <SignInPrompt message="Sign in to claim your matches." />}
                     {(signedIn || claimed) && (
