@@ -65,6 +65,8 @@ squash group's pages under `/squash`. All of them talk to
   only you, friends and guests; the Friends page suggests friends of friends;
   and someone not in the group joins through an invite (`JoinThrough` in
   `Invite.tsx`, the API's `/invites/{code}/join`).
+- Someone new (`name_chosen` false on their player) gets `ChooseName` in
+  place of any squash page (`SquashPage`) until they save a name.
 - The Players tab (everyone in the group) is for admins only; players
   get Friends, and a player's page links back there.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from

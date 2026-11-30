@@ -21,7 +21,9 @@ export default function Claim() {
 
     const signedIn = access.status !== "loading" && access.status !== "signedOut"
     useEffect(() => {
-        if (!signedIn) {
+        // Once found, it's kept: after claiming, the invite's used, and
+        // rechecking access would otherwise look it up again and fail
+        if (!signedIn || invite || claimed) {
             return
         }
         let cancelled = false
@@ -32,6 +34,7 @@ export default function Claim() {
         return () => {
             cancelled = true
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [code, signedIn])
 
     const claim = async () => {
@@ -66,7 +69,7 @@ export default function Claim() {
                         </a>
                     </section>
                     {access.status === "signedOut" && <SignInPrompt message="Sign in to claim your matches." />}
-                    {signedIn && (
+                    {(signedIn || claimed) && (
                         <section className="squash-card squash-invite-owner">
                             {claimed ? (
                                 <>
@@ -93,7 +96,7 @@ export default function Claim() {
                             ) : (
                                 !error && <p className="squash-muted">Loading...</p>
                             )}
-                            {error && <p className="error-message">{error}</p>}
+                            {error && !claimed && <p className="error-message">{error}</p>}
                         </section>
                     )}
                 </div>
