@@ -29,6 +29,7 @@ import { RATING_SETTLED_AFTER, ratingToGo, winRate } from "../../components/squa
 import MatchRecord from "../../components/squash/MatchRecord"
 import { useSimpleView } from "../../components/squash/simple"
 import StatRings, { recordFigures } from "../../components/squash/StatRings"
+import AchievementsCard from "../../components/squash/AchievementsCard"
 
 interface PlayerData {
     player: Player
@@ -321,6 +322,8 @@ export default function PlayerDetail() {
                     )}
 
                     <Records stats={stats} id={player.id} meId={me?.id ?? null} name={player.name} />
+
+                    <AchievementsCard key={`achievements-${player.id}`} player={player} me={me} />
 
                     <RatingAndInsights id={player.id} meId={me?.id ?? null} />
 
