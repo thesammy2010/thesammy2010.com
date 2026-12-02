@@ -523,6 +523,48 @@ export interface PublicPlayer {
     request_pending: boolean
 }
 
+// A milestone a player reaches, earned or not yet, worked out by the API from
+// their matches. Its id is fixed, so the website keys its picture on it.
+export interface Achievement {
+    id: string
+    title: string
+    description: string
+    // When it was earned, and the match that earned it; null if not yet
+    earned_at?: string | null
+    match_id?: string | null
+    // For one reached by a count and not yet earned: how far along, of target
+    progress?: number | null
+    target?: number | null
+    // Kept a surprise until earned: titled "Secret" until then. Missing from
+    // an API from before
+    secret?: boolean
+}
+
+// How far one player of a comparison has got with an achievement
+export interface PlayerAchievement {
+    player_id: string
+    earned_at?: string | null
+    match_id?: string | null
+    progress?: number | null
+}
+
+export interface ComparedAchievement {
+    id: string
+    title: string
+    description: string
+    target?: number | null
+    // Shown once any of the players compared has earned it
+    secret?: boolean
+    // In the order of the comparison's players
+    players: PlayerAchievement[]
+}
+
+// Several players' achievements side by side, the caller first
+export interface AchievementComparison {
+    players: { id: string; name: string }[]
+    achievements: ComparedAchievement[]
+}
+
 // Matches the API's DEFAULT_DB_PAGE_SIZE: a shorter page is the last one.
 export const MATCHES_PAGE_SIZE = 50
 
@@ -686,6 +728,23 @@ export const squashApi = {
     setMyPreferences: (body: PlayerPreferences) =>
         request<Player>("PATCH", "/players/me", "Failed to save your preference", { body }),
     playerStats: (id: string) => request<PlayerStats>("GET", `/players/${id}/stats`, "Failed to load stats"),
+    // Null from an API from before achievements
+    achievements: (id: string) =>
+        request<Achievement[]>("GET", `/players/${id}/achievements`, "Failed to load achievements").catch((error) => {
+            if (error instanceof ApiError && error.status === 404) {
+                return null
+            }
+            throw error
+        }),
+    // These players' side by side, or without any, the caller and all their
+    // friends
+    compareAchievements: (playerIds?: string[]) =>
+        request<AchievementComparison>("GET", "/achievements/compare", "Failed to compare achievements", {
+            query: { player_ids: playerIds?.join(",") }
+        }),
+    // That the caller shared a match's result, for the Show-off achievement;
+    // sharing it again changes nothing
+    recordShare: (matchId: string) => request<void>("POST", `/matches/${matchId}/shared`, "Failed to record the share"),
     // Singles and doubles together, or one alone
     headToHead: (id: string, opponentId: string, format?: MatchFormat) =>
         request<HeadToHead>("GET", `/players/${id}/head-to-head/${opponentId}`, "Failed to load the head-to-head", {

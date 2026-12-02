@@ -2977,3 +2977,82 @@ select.squash-pill,
 .squash-choose-name label {
     font-weight: 600;
 }
+
+/* Achievements: badges in the player's colour once earned (--squash-badge),
+   else grey with a ring of how far along (--squash-badge-along) */
+.squash-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 10px;
+    justify-items: center;
+    margin-bottom: 12px;
+}
+
+.squash-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background:
+        radial-gradient(closest-side, var(--theme-bg-edf2f7) 86%, transparent 88%),
+        conic-gradient(var(--squash-badge, var(--squash-colour-blue)) var(--squash-badge-along, 0deg), var(--theme-bg-edf2f7) 0);
+    flex-shrink: 0;
+}
+
+.squash-badge .squash-badge-icon {
+    filter: grayscale(1);
+    opacity: 0.55;
+    line-height: 1;
+}
+
+.squash-badge-earned {
+    background: var(--squash-badge, var(--squash-colour-blue));
+}
+
+.squash-badge-earned .squash-badge-icon {
+    filter: none;
+    opacity: 1;
+}
+
+.squash-achievement-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.squash-achievement-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.squash-standings {
+    margin: 0 0 12px;
+    padding-left: 24px;
+}
+
+.squash-standings li {
+    padding: 4px 0;
+}
+
+.squash-standings li span:first-child {
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.squash-compare-who {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+}
+
+.squash-compare-table td {
+    text-align: center;
+}

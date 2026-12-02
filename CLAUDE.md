@@ -44,6 +44,14 @@ squash group's pages under `/squash`. All of them talk to
   works out itself from matches filters with `counts()` in `api.ts`, as the
   API's own figures do. `ConfirmResult` on a match page confirms or disputes
   it, and Home lists `resultsToConfirm`.
+- Achievements come whole from the API, title and all, shown on a player's
+  page (`AchievementsCard`), with pictures by id in `achievements.ts`
+  (mirroring How2Squash's `SquashAchievement.symbol`; an unknown one gets a
+  star). A secret one is titled "Secret" until earned.
+  `/squash/achievements/compare` (`pages/squash/Achievements.tsx`) puts
+  players side by side: `?players=` you and a friend, or none for you and
+  all your friends. `ShareResult` tells the API of a finished share
+  (`recordShare`) for the Show-off achievement.
 - Friends are `/squash/friends` (`pages/squash/Friends.tsx`) and invite
   links `/squash/invite/:code` (`Invite.tsx`), which offer Open in
   How2Squash (`how2squash://invite/<code>`, as a universal link tapped on

@@ -44,6 +44,7 @@ import SquashHowItWorks from "./pages/squash/HowItWorks"
 import SquashPlayers from "./pages/squash/Players"
 import PlayerDetail from "./pages/squash/PlayerDetail"
 import Rivalry from "./pages/squash/Rivalry"
+import CompareAchievements from "./pages/squash/Achievements"
 import SquashStats from "./pages/squash/Stats"
 import { GOOGLE_CLIENT_ID } from "./configs"
 
@@ -99,6 +100,7 @@ const App: React.FC = () => {
                         <Route path="/squash/players/:id" element={<PlayerDetail />} />
                         <Route path="/squash/players/:id/vs/:opponentId" element={<Rivalry />} />
                         <Route path="/squash/stats" element={<SquashStats />} />
+                        <Route path="/squash/achievements/compare" element={<CompareAchievements />} />
                         <Route path="/about" element={<About />} />
                         <Route path="/privacy" element={<Privacy />} />
                         <Route path="/support" element={<Support />} />
