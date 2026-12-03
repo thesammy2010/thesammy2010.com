@@ -72,8 +72,8 @@ squash group's pages under `/squash`. All of them talk to
   links `/squash/invite/:code` (`Invite.tsx`), which offer Open in
   How2Squash (`how2squash://invite/<code>`, as a universal link tapped on
   its own page stays in the browser) and also say where to get
-  the app (`GET_APP_URL` in `components/squash/friends.ts`, the public
-  TestFlight link until the App Store; `REACT_APP_SQUASH_GET_APP_URL`
+  the app (`GET_APP_URL` in `components/squash/friends.ts`, How2Squash on
+  the App Store; `REACT_APP_SQUASH_GET_APP_URL`
   replaces it). `public/.well-known/apple-app-site-association` lets the
   app open those links, and `/squash/claim/*`, itself; Pages serves it because the deploy adds
   `.nojekyll`. Friends don't change what's shown until the API's 2.0.0.

@@ -46,7 +46,7 @@ export function GetTheApp({ code }: { code: string }) {
                 )}
                 {platform !== "android" && (
                     <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                        Get the app on TestFlight
+                        Get the app on the App Store
                     </a>
                 )}
                 {platform !== "ios" && (

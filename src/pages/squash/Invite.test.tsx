@@ -80,7 +80,7 @@ describe("GetTheApp", () => {
         Object.defineProperty(navigator, "userAgent", { value: originalUserAgent, configurable: true })
     })
 
-    it("opens the invite in the app and shows TestFlight on iOS", () => {
+    it("opens the invite in the app and shows the App Store on iOS", () => {
         Object.defineProperty(navigator, "userAgent", {
             value: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
             configurable: true
@@ -91,7 +91,7 @@ describe("GetTheApp", () => {
             "href",
             "how2squash://invite/a%2Fb%20c"
         )
-        expect(screen.getByRole("link", { name: "Get the app on TestFlight" })).toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Get the app on the App Store" })).toBeInTheDocument()
         expect(screen.queryByRole("link", { name: "Get the app on Android" })).not.toBeInTheDocument()
     })
 
@@ -106,7 +106,7 @@ describe("GetTheApp", () => {
             "href",
             "how2squash://invite/a%2Fb%20c"
         )
-        expect(screen.queryByRole("link", { name: "Get the app on TestFlight" })).not.toBeInTheDocument()
+        expect(screen.queryByRole("link", { name: "Get the app on the App Store" })).not.toBeInTheDocument()
         expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
     })
 
@@ -118,7 +118,7 @@ describe("GetTheApp", () => {
         render(<GetTheApp code="a/b c" />)
 
         expect(screen.queryByRole("link", { name: "Open in How2Squash" })).not.toBeInTheDocument()
-        expect(screen.getByRole("link", { name: "Get the app on TestFlight" })).toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Get the app on the App Store" })).toBeInTheDocument()
         expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
     })
 })

@@ -510,7 +510,7 @@ export interface Invite {
     code: string
     // The link to share, to this website's invite page
     url: string
-    // Where someone without the app gets it: TestFlight for now
+    // Where someone without the app gets it: How2Squash on the App Store
     get_app_url: string
     created_at: string
 }

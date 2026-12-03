@@ -223,7 +223,7 @@ function InviteCard({ invite, onNew }: { invite: Invite; onNew: (invite: Invite)
             <p className="squash-muted">
                 Anyone in the group who opens it can ask to be your friend. Someone without the app is sent to{" "}
                 <a href={invite.get_app_url} target="_blank" rel="noreferrer">
-                    get it on TestFlight
+                    get it on the App Store
                 </a>{" "}
                 or{" "}
                 <a href={GET_ANDROID_APP_URL} target="_blank" rel="noreferrer">
