@@ -8,6 +8,9 @@ import { canAccess, subscribeAccess } from "../../roles"
 import { formatCount, formatFullDateTime, formatWeight } from "../../components/go_heavier/format"
 import { SetRow, emptyRow, validateRow } from "../../components/go_heavier/logWorkout"
 import LogWorkoutWizard from "../../components/go_heavier/LogWorkoutWizard"
+import { SessionHealthCards } from "../../components/go_heavier/HealthViews"
+import { formatClockDuration } from "../../components/go_heavier/health"
+import { setDuration } from "../../components/go_heavier/sets"
 import "../GoHeavier.css"
 import "../../components/go_heavier/Stats.css"
 import "./Sessions.css"
@@ -45,6 +48,18 @@ interface WorkoutSet {
     bar_weight_kg: number | null
     supplementary_weight_kg: number | null
     notes: string | null
+    // From the app's Start and End buttons; null for sets logged here.
+    started_at?: string | null
+    completed_at?: string | null
+}
+
+// "0:35 · 18:42": how long a set took, when it was started, and when it ended.
+function setTiming(set: WorkoutSet): string | null {
+    if (!set.completed_at) {
+        return null
+    }
+    const done = new Date(set.completed_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+    return set.started_at ? `${formatClockDuration(setDuration(set))} · ${done}` : done
 }
 
 interface Props {
@@ -378,6 +393,10 @@ class SessionDetailClass extends React.Component<Props, State> {
                                 </div>
                             </div>
 
+                            <div className="health-grid session-health">
+                                <SessionHealthCards sessionId={session.id} workoutTime={session.workout_time} />
+                            </div>
+
                             <div className="detail-section stats-section">
                                 <div className="section-head">
                                     <h3>🏋️ Exercises</h3>
@@ -652,7 +671,14 @@ class SessionDetailClass extends React.Component<Props, State> {
                                                                 <td>{set.bar_weight_kg ? set.bar_weight_kg.toFixed(1) : "-"}</td>
                                                                 <td>{set.supplementary_weight_kg ? set.supplementary_weight_kg.toFixed(1) : "-"}</td>
                                                                 <td><strong>{total.toFixed(1)}</strong></td>
-                                                                <td className="set-notes">{formatNotes(set.notes)}</td>
+                                                                <td className="set-notes">
+                                                                    {formatNotes(set.notes)}
+                                                                    {setTiming(set) && (
+                                                                        <div className="health-muted" title="Set length and when it ended">
+                                                                            ⏱ {setTiming(set)}
+                                                                        </div>
+                                                                    )}
+                                                                </td>
                                                             </tr>
                                                         )
                                                     })}

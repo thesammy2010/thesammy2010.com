@@ -99,6 +99,32 @@
     --theme-line-feb2b2: #feb2b2;
     --theme-line-fecaca: #fecaca;
     --theme-line-ffffff: #ffffff;
+    /* Go Heavier's Health and effort pages, after the app's colours. */
+    --health-heart: #e5484d;
+    --health-energy: #e8590c;
+    --health-time: #d4a017;
+    --health-load: #2b8a3e;
+    --health-rest: #1c7ed6;
+    --health-climb: #f08c00;
+    --health-recovery: #0ca678;
+    --health-volume: #7048e8;
+    --health-hrv: #0c8599;
+    --health-weight: #9c36b5;
+    --health-zone-1: #6aa8ff;
+    --health-zone-2: #33ccd9;
+    --health-zone-3: #8cd933;
+    --health-zone-4: #ff9e1a;
+    --health-zone-5: #e5484d;
+    --health-sleep-awake: #ff7a5c;
+    --health-sleep-rem: #59c7ff;
+    --health-sleep-core: #337aff;
+    --health-sleep-deep: #5c38c7;
+    --health-exercise-0: #1c7ed6;
+    --health-exercise-1: #f08c00;
+    --health-exercise-2: #2f9e44;
+    --health-exercise-3: #7048e8;
+    --health-exercise-4: #0c8599;
+    --health-exercise-5: #d6336c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -198,6 +224,31 @@
         --theme-line-feb2b2: #483838;
         --theme-line-fecaca: #443636;
         --theme-line-ffffff: #363636;
+        --health-heart: #ff6b70;
+        --health-energy: #ff8a4c;
+        --health-time: #f2c94c;
+        --health-load: #51cf66;
+        --health-rest: #4dabf7;
+        --health-climb: #ffa94d;
+        --health-recovery: #38d9a9;
+        --health-volume: #9775fa;
+        --health-hrv: #3bc9db;
+        --health-weight: #cc5de8;
+        --health-zone-1: #7fb5ff;
+        --health-zone-2: #4dd8e3;
+        --health-zone-3: #a2e34d;
+        --health-zone-4: #ffad3d;
+        --health-zone-5: #ff6b70;
+        --health-sleep-awake: #ff8f75;
+        --health-sleep-rem: #74d0ff;
+        --health-sleep-core: #5b93ff;
+        --health-sleep-deep: #8466e0;
+        --health-exercise-0: #4dabf7;
+        --health-exercise-1: #ffa94d;
+        --health-exercise-2: #51cf66;
+        --health-exercise-3: #9775fa;
+        --health-exercise-4: #3bc9db;
+        --health-exercise-5: #f06595;
     }
 }
 
@@ -297,6 +348,31 @@
     --theme-line-feb2b2: #483838;
     --theme-line-fecaca: #443636;
     --theme-line-ffffff: #363636;
+    --health-heart: #ff6b70;
+    --health-energy: #ff8a4c;
+    --health-time: #f2c94c;
+    --health-load: #51cf66;
+    --health-rest: #4dabf7;
+    --health-climb: #ffa94d;
+    --health-recovery: #38d9a9;
+    --health-volume: #9775fa;
+    --health-hrv: #3bc9db;
+    --health-weight: #cc5de8;
+    --health-zone-1: #7fb5ff;
+    --health-zone-2: #4dd8e3;
+    --health-zone-3: #a2e34d;
+    --health-zone-4: #ffad3d;
+    --health-zone-5: #ff6b70;
+    --health-sleep-awake: #ff8f75;
+    --health-sleep-rem: #74d0ff;
+    --health-sleep-core: #5b93ff;
+    --health-sleep-deep: #8466e0;
+    --health-exercise-0: #4dabf7;
+    --health-exercise-1: #ffa94d;
+    --health-exercise-2: #51cf66;
+    --health-exercise-3: #9775fa;
+    --health-exercise-4: #3bc9db;
+    --health-exercise-5: #f06595;
 }
 
 body {

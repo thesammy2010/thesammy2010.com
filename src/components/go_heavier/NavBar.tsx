@@ -16,6 +16,8 @@ export default function GoHeavierNavBar() {
     const location = useLocation()
     const [menuOpen, setMenuOpen] = useState(false)
     const canImport = useCanAccess("POST", "/go-heavier/migrations")
+    // Health is admin-only on the API, so only those who can read it see it.
+    const canSeeHealth = useCanAccess("GET", "/go-heavier/health/workouts")
 
     // A link tap should close the mobile menu rather than leave it open over
     // the page it just navigated to.
@@ -26,9 +28,11 @@ export default function GoHeavierNavBar() {
     const isActive = (to: string, exact: boolean) =>
         exact ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`)
 
-    const links = canImport
-        ? [...LINKS, { to: "/go-heavier/import", label: "📥 Import", exact: true }]
-        : LINKS
+    const links = [
+        ...LINKS,
+        ...(canSeeHealth ? [{ to: "/go-heavier/health", label: "❤️ Health", exact: false }] : []),
+        ...(canImport ? [{ to: "/go-heavier/import", label: "📥 Import", exact: true }] : [])
+    ]
 
     return (
         <div className="go-heavier-navbar">

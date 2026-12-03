@@ -133,6 +133,26 @@ squash group's pages under `/squash`. All of them talk to
   detailed figures behind it. Results in a word is app-only, as it needs
   Apple Intelligence.
 
+## Go Heavier (`/go-heavier`)
+
+- Pages in `src/pages/go_heavier/` (the dashboard is `src/pages/GoHeavier.tsx`),
+  components and logic in `src/components/go_heavier/`. Keep it in step
+  with the TheSammy2010 iOS app's `Features/GoHeavier`, `Health` and
+  `Effort`.
+- Health (`/go-heavier/health`, with `/sleep/:date` and `/workouts/:id`)
+  reads back what the app sends from Apple Health (`health.ts`, the API's
+  `/go-heavier/health`, admin-only), so the nav shows it only to those who
+  can read it. Session pages show the workout and the night before
+  (`SessionHealthCards`).
+- Effort (`/go-heavier/sessions/:id/effort`, and Effort over time at
+  `/go-heavier/effort`) works out each set's heart rate in `effort.ts`,
+  which mirrors the app's `SetEffort.swift`, `SessionLoad.swift` and
+  `EffortHistory.swift`; change them together. Sets carry `started_at` and
+  `completed_at` from the app's Start and End buttons. The max heart rate
+  set by hand is kept in localStorage (`effort.maxHeartRate`).
+- Charts are drawn with `Plot.tsx`; Health colours are the `--health-*`
+  tokens in `theme.css`.
+
 ## Conventions
 
 - Colours come from `src/theme.css`, with a light and a dark value each,

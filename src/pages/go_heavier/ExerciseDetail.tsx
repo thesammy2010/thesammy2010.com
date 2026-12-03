@@ -7,6 +7,7 @@ import { apiFetch } from "../../auth"
 import { canAccess, subscribeAccess } from "../../roles"
 import { formatCount, formatFullDate, formatLongDate, formatWeight } from "../../components/go_heavier/format"
 import { SessionSummary, fetchAllSessions, indexSessions } from "../../components/go_heavier/sessions"
+import ExerciseBests from "../../components/go_heavier/ExerciseBests"
 import { dedupeById } from "../../components/go_heavier/pagination"
 import "../../components/go_heavier/Stats.css"
 import "./ExerciseDetail.css"
@@ -851,6 +852,14 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                                     )
                                 )}
                             </div>
+
+                            {this.state.exerciseSets && (
+                                <ExerciseBests
+                                    exerciseId={this.props.id}
+                                    sets={this.state.exerciseSets}
+                                    sessions={this.state.sessions}
+                                />
+                            )}
 
                             <div className="detail-section stats-section">
                                 <h3>📊 Stats</h3>

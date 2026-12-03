@@ -21,6 +21,11 @@ import Stats from "./pages/go_heavier/Stats"
 import SessionDetail from "./pages/go_heavier/SessionDetail"
 import Workouts from "./pages/go_heavier/Workouts"
 import Import from "./pages/go_heavier/Import"
+import Health from "./pages/go_heavier/Health"
+import SleepNight from "./pages/go_heavier/SleepNight"
+import HealthWorkout from "./pages/go_heavier/HealthWorkout"
+import SessionEffort from "./pages/go_heavier/SessionEffort"
+import EffortTrends from "./pages/go_heavier/EffortTrends"
 import Admin from "./pages/Admin"
 import ProvisionUser from "./pages/admin/ProvisionUser"
 import SquashRequests from "./pages/admin/SquashRequests"
@@ -73,6 +78,11 @@ const App: React.FC = () => {
                         <Route path="/go-heavier/sessions/:id" element={<SessionDetail />} />
                         <Route path="/go-heavier/workouts" element={<Workouts />} />
                         <Route path="/go-heavier/import" element={<Import />} />
+                        <Route path="/go-heavier/health" element={<Health />} />
+                        <Route path="/go-heavier/health/sleep/:date" element={<SleepNight />} />
+                        <Route path="/go-heavier/health/workouts/:id" element={<HealthWorkout />} />
+                        <Route path="/go-heavier/sessions/:id/effort" element={<SessionEffort />} />
+                        <Route path="/go-heavier/effort" element={<EffortTrends />} />
                         <Route path="/finance" element={<Finance />} />
                         <Route path="/finance/transactions" element={<Transactions />} />
                         <Route path="/finance/transactions/:id" element={<TransactionDetail />} />
