@@ -4,7 +4,8 @@ import { Link, useParams } from "react-router-dom"
 import SignInPrompt from "../../components/SignInPrompt"
 import SquashNavBar from "../../components/squash/NavBar"
 import { GuestInviteOwner, recheckSquashAccess, squashApi, useSquashAccess } from "../../components/squash/api"
-import { GET_ANDROID_APP_URL, GET_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
+import AppStoreBadge from "../../components/squash/AppStoreBadge"
+import { GET_ANDROID_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
 import "../../pages/GoHeavier.css"
 import "../../components/squash/Squash.css"
 
@@ -66,11 +67,7 @@ export default function Claim() {
                             </p>
                         </div>
                         <div className="squash-get-app-actions">
-                            {platform !== "android" && (
-                                <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                                    Get the app on the App Store
-                                </a>
-                            )}
+                            {platform !== "android" && <AppStoreBadge />}
                             {platform !== "ios" && (
                                 <a
                                     className="squash-button-link"
