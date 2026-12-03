@@ -1,0 +1,533 @@
+/* Go Heavier's Health and effort pages: cards in a grid, after the app's. */
+
+.health-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1rem;
+    box-sizing: border-box;
+    transition: opacity 0.2s;
+}
+
+.health-page.refreshing {
+    opacity: 0.6;
+}
+
+.health-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 1rem;
+}
+
+.health-title {
+    margin: 0;
+}
+
+.health-back {
+    color: var(--theme-fg-4a5568);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.health-back:hover {
+    text-decoration: underline;
+}
+
+.health-refresh {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 1px solid var(--theme-line-e0e0e0);
+    background: var(--theme-page);
+    color: var(--theme-text);
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+
+.health-grid > .wide {
+    grid-column: 1 / -1;
+}
+
+.health-card {
+    background: var(--theme-page);
+    border: 1px solid var(--theme-line-e0e0e0);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.health-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.health-card-title {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.health-muted {
+    color: var(--theme-fg-4a5568);
+    font-size: 0.85rem;
+    margin: 0.15rem 0 0;
+}
+
+.health-big {
+    font-size: 2.2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.health-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 0.75rem;
+}
+
+.health-metric-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.health-metric-unit {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--theme-fg-4a5568);
+}
+
+.health-metric-label {
+    font-size: 0.8rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.health-pill {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--theme-line-e0e0e0);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.health-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.health-segmented {
+    display: flex;
+    border: 1px solid var(--theme-line-e0e0e0);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-wrap: wrap;
+}
+
+.health-segmented button {
+    flex: 1;
+    padding: 0.35rem 0.5rem;
+    background: none;
+    border: none;
+    color: var(--theme-text);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.health-segmented button.active {
+    background: var(--theme-line-e0e0e0);
+    font-weight: 600;
+}
+
+.health-share-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--theme-line-e0e0e0);
+    overflow: hidden;
+}
+
+.health-share-bar {
+    height: 100%;
+    border-radius: 3px;
+}
+
+.health-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.health-list > li + li {
+    border-top: 1px solid var(--theme-line-e0e0e0);
+}
+
+.health-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.health-row:hover .health-row-title {
+    text-decoration: underline;
+}
+
+.health-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.health-row-title {
+    font-weight: 600;
+}
+
+.health-row-end {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.health-swatch {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    flex: none;
+}
+
+.health-stripe {
+    width: 4px;
+    align-self: stretch;
+    border-radius: 2px;
+    flex: none;
+}
+
+.health-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.9rem;
+    font-size: 0.75rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.health-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.health-note {
+    font-size: 0.85rem;
+    color: var(--theme-fg-4a5568);
+    margin: 0;
+}
+
+.health-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.health-button {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--health-heart);
+    background: var(--health-heart);
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+}
+
+.health-button.secondary {
+    background: none;
+    color: var(--health-heart);
+}
+
+.health-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.health-table th,
+.health-table td {
+    padding: 0.3rem 0.4rem;
+    text-align: left;
+    border-bottom: 1px solid var(--theme-line-e0e0e0);
+}
+
+.health-table .num {
+    text-align: right;
+}
+
+.health-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex: none;
+}
+
+/* Sleep: the stages stacked down a hypnogram, or one bar of them. */
+.sleep-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.hypnogram {
+    position: relative;
+    width: 100%;
+}
+
+.hypnogram-rows {
+    position: absolute;
+    left: 0;
+    width: 3rem;
+    top: 0;
+    bottom: 1.2rem;
+}
+
+.hypnogram-row-label {
+    position: absolute;
+    left: 0;
+    font-size: 0.7rem;
+    color: var(--theme-fg-4a5568);
+    transform: translateY(-50%);
+}
+
+.hypnogram-plot {
+    position: absolute;
+    left: 3rem;
+    right: 0;
+    top: 0;
+    bottom: 1.2rem;
+}
+
+.hypnogram-plot > span {
+    position: absolute;
+    border-radius: 3px;
+}
+
+.hypnogram-times {
+    position: absolute;
+    left: 3rem;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.health-week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.35rem;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+.health-week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.health-week-day .health-week-mark {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    border: 2px solid var(--theme-line-e0e0e0);
+}
+
+.health-week-day.trained .health-week-mark {
+    background: var(--health-load);
+    border-color: var(--health-load);
+}
+
+.health-week-day.today {
+    color: var(--theme-text);
+    font-weight: 700;
+}
+
+.health-week-day.today .health-week-mark {
+    border-color: var(--health-load);
+}
+
+.health-input {
+    width: 5rem;
+    padding: 0.3rem 0.4rem;
+    border: 1px solid var(--theme-line-e0e0e0);
+    border-radius: 6px;
+    background: var(--theme-page);
+    color: var(--theme-text);
+    font: inherit;
+}
+
+/* Plot: shapes in a stretched SVG, dots and labels in HTML over it. */
+.plot {
+    display: flex;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+.plot-y-axis {
+    position: relative;
+    width: 2.4rem;
+    flex: none;
+    font-size: 0.7rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.plot-y-axis span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    white-space: nowrap;
+}
+
+.plot-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.plot-area {
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+}
+
+.plot-area svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.plot-grid {
+    stroke: var(--theme-line-e0e0e0);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.plot-line {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.plot-crosshair {
+    stroke: var(--theme-fg-4a5568);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+}
+
+.plot-dot {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.plot-dot.square {
+    border-radius: 2px;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.plot-hline-label {
+    position: absolute;
+    right: 0.2rem;
+    transform: translateY(-110%);
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.plot-x-axis {
+    position: relative;
+    height: 1.2rem;
+    font-size: 0.7rem;
+    color: var(--theme-fg-4a5568);
+}
+
+.plot-x-axis span {
+    position: absolute;
+    top: 0.2rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+.plot-tooltip {
+    position: absolute;
+    top: 0;
+    transform: translateX(0.5rem);
+    background: var(--theme-page);
+    border: 1px solid var(--theme-line-e0e0e0);
+    border-radius: 8px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    z-index: 1;
+}
+
+.plot-tooltip.flip {
+    transform: translateX(calc(-100% - 0.5rem));
+}
+
+.plot-tooltip strong {
+    display: block;
+}
+
+.session-health {
+    margin-bottom: 1.5rem;
+}
+
+.session-health:empty {
+    display: none;
+}
+
+.dashboard-week {
+    width: 100%;
+    margin: 1.5rem 0;
+    text-align: left;
+}

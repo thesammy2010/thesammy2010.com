@@ -5,6 +5,7 @@ import {
     formatFullDate,
     formatLongDate,
     formatMonthYear,
+    formatSetWeight,
     formatShortDate,
     formatTonnes,
     formatWeight
@@ -91,5 +92,17 @@ describe("date formatting", () => {
 
     it("returns an em dash rather than 'Invalid Date'", () => {
         expect(formatLongDate("not a date")).toBe(EM_DASH)
+    })
+})
+
+describe("formatSetWeight", () => {
+    it("keeps the half and quarter kilos", () => {
+        expect(formatSetWeight(62.5)).toBe("62.5 kg")
+        expect(formatSetWeight(1.25)).toBe("1.25 kg")
+        expect(formatSetWeight(60)).toBe("60 kg")
+    })
+
+    it("returns an em dash for a missing value", () => {
+        expect(formatSetWeight(null)).toBe("—")
     })
 })

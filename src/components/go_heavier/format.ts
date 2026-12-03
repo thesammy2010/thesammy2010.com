@@ -17,6 +17,15 @@ export function formatWeight(value: number | null | undefined): string {
     return `${Math.round(value).toLocaleString("en-US")} kg`
 }
 
+// One set's weight, keeping the half and quarter kilos a total rounds away:
+// "62.5 kg".
+export function formatSetWeight(value: number | null | undefined): string {
+    if (value === null || value === undefined || Number.isNaN(value)) {
+        return EM_DASH
+    }
+    return `${Number(value.toFixed(2)).toLocaleString("en-US")} kg`
+}
+
 // Kilogram totals run to six figures, so long ranges read better in tonnes.
 export function formatTonnes(value: number | null | undefined): string {
     if (value === null || value === undefined || Number.isNaN(value)) {
