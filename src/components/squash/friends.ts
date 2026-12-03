@@ -1,8 +1,9 @@
-// Where someone without the app gets it: the public TestFlight link until
-// How2Squash is on the App Store, and Firebase App Distribution for Android.
+// Where someone without the app gets it: How2Squash on the App Store, and
+// Firebase App Distribution for Android.
 // The API gives the iOS link with each invite (`get_app_url`), but someone
 // not yet signed in can't ask it.
-export const GET_APP_URL = process.env.REACT_APP_SQUASH_GET_APP_URL || "https://testflight.apple.com/join/R9WSaems"
+export const GET_APP_URL =
+    process.env.REACT_APP_SQUASH_GET_APP_URL || "https://apps.apple.com/gb/app/how2squash/id6837332334"
 export const GET_ANDROID_APP_URL =
     process.env.REACT_APP_SQUASH_GET_ANDROID_APP_URL || "https://appdistribution.firebase.dev/i/810b5ad90b1eaf06"
 
