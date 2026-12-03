@@ -45,6 +45,10 @@ squash group's pages under `/squash`. All of them talk to
 - `components/squash/api.ts` has the types that mirror the API's
   `src/schemas/squash`, and every squash request. Keep it in step with the
   API and with How2Squash's `SharedSquash/SquashModels.swift`.
+- Limits (`/squash/limits`, `pages/squash/Limits.tsx`, in the nav for admins only) lists each signed-in player's
+  daily limits on games and guests and how much of them they've used, to
+  raise them for someone who's asked support. Players never see their
+  limits; reaching one is a 400 whose message the forms show.
 - A match's sides are drawn through `--squash-side-1`/`-2` (and `-soft`),
   blue and orange unless the API gives `side1_colour`/`side2_colour` from
   the players' choices (`ColourPreference`). Anything showing one match

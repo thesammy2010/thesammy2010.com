@@ -12,8 +12,12 @@ const LINKS = [
     { to: "/squash/players", label: "👥 Players" },
     { to: "/squash/friends", label: "🤝 Friends" },
     { to: "/squash/stats", label: "📊 Stats" },
-    { to: "/squash/feedback", label: "💬 Feedback" }
+    { to: "/squash/feedback", label: "💬 Feedback" },
+    { to: "/squash/limits", label: "🚦 Limits" }
 ]
+
+// Only for admins, who manage the group
+const ADMIN_ONLY = new Set(["/squash/players", "/squash/limits"])
 
 // The Go Heavier nav bar's layout under its own colours.
 export default function SquashNavBar() {
@@ -22,7 +26,7 @@ export default function SquashNavBar() {
     const simple = useSimpleView()
     // Everyone in the group is for admins, who manage it; players have Friends
     const isAdmin = useCanAccess("POST", "/squash/players")
-    const links = LINKS.filter((link) => isAdmin || link.to !== "/squash/players")
+    const links = LINKS.filter((link) => isAdmin || !ADMIN_ONLY.has(link.to))
 
     // A link tap should close the mobile menu rather than leave it open over
     // the page it just navigated to.
