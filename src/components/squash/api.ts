@@ -68,6 +68,37 @@ export interface PlayerInput {
     is_active: boolean
 }
 
+// What each player can add only so many of in a day, in the order the API
+// gives them.
+export type LimitKind = "games" | "guests" | "matches" | "comments" | "friend_requests"
+
+// One of a player's daily limits: their own (null for the usual), the one
+// that applies, and how many they've added in the last 24 hours.
+export interface LimitUsage {
+    kind: LimitKind
+    own: number | null
+    limit: number
+    used: number
+}
+
+// A player's daily limits, for an admin. The player is never shown them,
+// and is told to contact support on reaching one.
+export interface PlayerLimits {
+    player_id: string
+    name: string
+    limits: LimitUsage[]
+}
+
+// Everyone's, and how many have joined the group in the last 24 hours
+// against how many the open group takes before newcomers ask instead.
+export interface LimitsOverview {
+    joins: { used: number; limit: number; open: boolean }
+    players: PlayerLimits[]
+}
+
+// A player's own limits; any left out or null is the usual.
+export type PlayerLimitsInput = Partial<Record<LimitKind, number | null>>
+
 export interface MatchPlayer {
     // Null for someone shown only as "a player": once friends decide who's
     // seen, someone you don't know, in a match you didn't play in
@@ -709,6 +740,12 @@ export const squashApi = {
     createPlayer: (body: PlayerInput) => request<Player>("POST", "/players", "Failed to add the player", { body }),
     updatePlayer: (id: string, body: PlayerInput) =>
         request<Player>("PUT", `/players/${id}`, "Failed to save the player", { body }),
+    // Everyone who signs in, most used first
+    limits: () => request<LimitsOverview>("GET", "/limits", "Failed to load the limits"),
+    playerLimits: (id: string) =>
+        request<PlayerLimits>("GET", `/players/${id}/limits`, "Failed to load the player's limits"),
+    setPlayerLimits: (id: string, body: PlayerLimitsInput) =>
+        request<PlayerLimits>("PUT", `/players/${id}/limits`, "Failed to save the player's limits", { body }),
     // The caller's own; an admin who isn't a player gets a 404
     // The caller's own picture, already made small, kept by the API as a
     // JPEG of at most 1MB.
