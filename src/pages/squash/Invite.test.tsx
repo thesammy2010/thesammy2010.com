@@ -91,7 +91,7 @@ describe("GetTheApp", () => {
             "href",
             "how2squash://invite/a%2Fb%20c"
         )
-        expect(screen.getByRole("link", { name: "Get the app on the App Store" })).toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Download on the App Store" })).toBeInTheDocument()
         expect(screen.queryByRole("link", { name: "Get the app on Android" })).not.toBeInTheDocument()
     })
 
@@ -106,7 +106,7 @@ describe("GetTheApp", () => {
             "href",
             "how2squash://invite/a%2Fb%20c"
         )
-        expect(screen.queryByRole("link", { name: "Get the app on the App Store" })).not.toBeInTheDocument()
+        expect(screen.queryByRole("link", { name: "Download on the App Store" })).not.toBeInTheDocument()
         expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
     })
 
@@ -118,7 +118,7 @@ describe("GetTheApp", () => {
         render(<GetTheApp code="a/b c" />)
 
         expect(screen.queryByRole("link", { name: "Open in How2Squash" })).not.toBeInTheDocument()
-        expect(screen.getByRole("link", { name: "Get the app on the App Store" })).toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Download on the App Store" })).toBeInTheDocument()
         expect(screen.getByRole("link", { name: "Get the app on Android" })).toBeInTheDocument()
     })
 })

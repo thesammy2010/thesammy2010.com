@@ -10,7 +10,8 @@ import {
 } from "../../components/squash/api"
 import SquashNavBar from "../../components/squash/NavBar"
 import RequestAccess from "../../components/squash/RequestAccess"
-import { GET_ANDROID_APP_URL, GET_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
+import AppStoreBadge from "../../components/squash/AppStoreBadge"
+import { GET_ANDROID_APP_URL, clientPlatform, linkCode } from "../../components/squash/friends"
 import PlayerAvatar from "../../components/squash/PlayerAvatar"
 import SquashPage from "../../components/squash/SquashPage"
 
@@ -44,11 +45,7 @@ export function GetTheApp({ code }: { code: string }) {
                         Open in How2Squash
                     </a>
                 )}
-                {platform !== "android" && (
-                    <a className="squash-button-link" href={GET_APP_URL} target="_blank" rel="noreferrer">
-                        Get the app on the App Store
-                    </a>
-                )}
+                {platform !== "android" && <AppStoreBadge />}
                 {platform !== "ios" && (
                     <a className="squash-button-link" href={GET_ANDROID_APP_URL} target="_blank" rel="noreferrer">
                         Get the app on Android

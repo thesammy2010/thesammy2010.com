@@ -3056,3 +3056,14 @@ select.squash-pill,
 .squash-compare-table td {
     text-align: center;
 }
+
+/* Apple's badge, unaltered, at its 40 pixel minimum */
+.squash-app-store-badge {
+    display: inline-flex;
+    line-height: 0;
+}
+
+.squash-app-store-badge img {
+    height: 40px;
+    width: auto;
+}
