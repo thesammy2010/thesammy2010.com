@@ -1,4 +1,5 @@
 import React, { useState } from "react"
+import { Link } from "react-router-dom"
 
 import {
     financeApi,
@@ -206,6 +207,9 @@ export default function Manage() {
                 <>
                     <div className="finance-header">
                         <h2 className="finance-title">Manage</h2>
+                        <Link className="finance-secondary-button" to="/finance/merchants">
+                            🔀 Tidy up merchants
+                        </Link>
                     </div>
                     <div className="finance-columns">
                         <PaymentMethods paymentMethods={references.paymentMethods} onChanged={reload} />

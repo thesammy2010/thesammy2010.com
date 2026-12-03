@@ -716,3 +716,77 @@ select.finance-input {
         font-size: 1.0625rem;
     }
 }
+
+/* Recurring: rows with a click-to-change body, an amount and an Add button. */
+.finance-recurring-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.finance-recurring-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.finance-recurring-row,
+.finance-recurring-group > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--theme-line-e0e0e0);
+}
+
+.finance-recurring-group > summary {
+    cursor: pointer;
+}
+
+.finance-recurring-group > summary .finance-row-title {
+    flex: 1;
+}
+
+.finance-recurring-group .finance-recurring-list {
+    padding-left: 1rem;
+}
+
+.finance-recurring-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.finance-recurring-main:hover .finance-row-title {
+    text-decoration: underline;
+}
+
+.finance-recurring-add {
+    padding: 0.3rem 0.7rem;
+}
+
+.finance-keep-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.finance-merchant-list {
+    max-height: 32rem;
+    overflow-y: auto;
+}
+
+.finance-header a.finance-secondary-button {
+    text-decoration: none;
+}
