@@ -3,6 +3,7 @@
 // one per endpoint.
 import { useEffect, useRef, useState } from "react"
 
+import { dedupeById } from "../go_heavier/pagination"
 import { API_URL, ApiError, PERMISSION_DENIED_MESSAGE } from "../../configs"
 import { apiFetch } from "../../auth"
 import { isAccessReady, isSignedIn, subscribeAccessReady, useCanAccess } from "../../roles"
@@ -226,6 +227,11 @@ export interface Breakdown {
     by_time_of_day: { time_of_day: string | null; total_gbp: number; transactions: number; average_gbp: number }[]
 }
 
+export interface MerchantMergeResult {
+    merchant: Merchant
+    transactions_moved: number
+}
+
 export interface MigrationResult {
     dry_run: boolean
     ids_assigned: number
@@ -302,6 +308,12 @@ export const financeApi = {
     merchants: () => request<Merchant[]>("GET", "/merchants", "Failed to load merchants"),
     createMerchant: (name: string) =>
         request<Merchant>("POST", "/merchants", "Failed to add the merchant", { body: { name } }),
+    // Moves the others' spends to `into` and removes them; the sheet import
+    // files spends under their names with it from then on.
+    mergeMerchants: (into: string, merchantIds: string[]) =>
+        request<MerchantMergeResult>("POST", `/merchants/${into}/merge`, "Failed to merge the merchants", {
+            body: { merchant_ids: merchantIds }
+        }),
     paymentMethods: () => request<PaymentMethod[]>("GET", "/payment-methods", "Failed to load payment methods"),
     createPaymentMethod: (body: Omit<PaymentMethod, "id">) =>
         request<PaymentMethod>("POST", "/payment-methods", "Failed to add the payment method", { body }),
@@ -338,6 +350,19 @@ export const financeApi = {
 
     runMigration: (body: { dry_run: boolean; after?: string; before?: string }) =>
         request<MigrationResult>("POST", "/migrations", "Failed to run the import", { body })
+}
+
+// Every spend matching the filters, walking the pages; for a month's worth,
+// a couple of requests.
+export async function allTransactions(filters: TransactionFilters): Promise<Transaction[]> {
+    const all: Transaction[] = []
+    for (let page = 1; ; page++) {
+        const items = await financeApi.transactions(filters, page)
+        all.push(...items)
+        if (items.length < TRANSACTIONS_PAGE_SIZE) {
+            return dedupeById(all)
+        }
+    }
 }
 
 export interface References {

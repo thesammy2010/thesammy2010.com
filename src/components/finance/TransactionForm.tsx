@@ -19,6 +19,11 @@ interface Props {
     transaction?: Transaction
     // Records the new spend against this one, such as a fee charged for it.
     relatedTo?: Transaction
+    // A new spend starting as a copy of another, such as last month's rent,
+    // to change before it's added.
+    template?: TransactionInput
+    // A new spend starting out marked recurring.
+    recurring?: boolean
     onClose: () => void
     onSaved: (transaction: Transaction) => void
 }
@@ -43,27 +48,37 @@ function normalise(name: string): string {
     return name.trim().replace(/\s+/g, " ").toLowerCase()
 }
 
-export default function TransactionForm({ references, transaction, relatedTo, onClose, onSaved }: Props) {
+export default function TransactionForm({
+    references,
+    transaction,
+    relatedTo,
+    template,
+    recurring: startsRecurring,
+    onClose,
+    onSaved
+}: Props) {
     const { categories, merchants, paymentMethods } = references
-    const merchantName = merchants.find((m) => m.id === transaction?.merchant_id)?.name ?? ""
+    // What the fields start from: the spend being edited, or a copy's source.
+    const start: TransactionInput | undefined = transaction ?? template
+    const merchantName = merchants.find((m) => m.id === start?.merchant_id)?.name ?? ""
 
-    const [spentOn, setSpentOn] = useState(transaction?.spent_on ?? relatedTo?.spent_on ?? today())
-    const [amount, setAmount] = useState(transaction ? String(transaction.amount_gbp) : "")
+    const [spentOn, setSpentOn] = useState(start?.spent_on ?? relatedTo?.spent_on ?? today())
+    const [amount, setAmount] = useState(start ? String(start.amount_gbp) : "")
     const [paymentMethodId, setPaymentMethodId] = useState(
-        transaction?.payment_method_id ?? relatedTo?.payment_method_id ?? ""
+        start?.payment_method_id ?? relatedTo?.payment_method_id ?? ""
     )
     const [merchant, setMerchant] = useState(merchantName)
-    const [categoryId, setCategoryId] = useState(transaction?.category_id ?? relatedTo?.category_id ?? "")
-    const [description, setDescription] = useState(transaction?.description ?? "")
-    const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | "">(transaction?.time_of_day ?? "")
-    const [necessary, setNecessary] = useState<TriState>(toTriState(transaction?.is_necessary))
-    const [recurring, setRecurring] = useState<TriState>(toTriState(transaction?.is_recurring))
-    const [withPartner, setWithPartner] = useState<TriState>(toTriState(transaction?.with_partner))
-    const [abroad, setAbroad] = useState(Boolean(transaction?.original_amount))
+    const [categoryId, setCategoryId] = useState(start?.category_id ?? relatedTo?.category_id ?? "")
+    const [description, setDescription] = useState(start?.description ?? "")
+    const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | "">(start?.time_of_day ?? "")
+    const [necessary, setNecessary] = useState<TriState>(toTriState(start?.is_necessary))
+    const [recurring, setRecurring] = useState<TriState>(toTriState(start ? start.is_recurring : startsRecurring || null))
+    const [withPartner, setWithPartner] = useState<TriState>(toTriState(start?.with_partner))
+    const [abroad, setAbroad] = useState(Boolean(start?.original_amount))
     const [originalAmount, setOriginalAmount] = useState(
-        transaction?.original_amount != null ? String(transaction.original_amount) : ""
+        start?.original_amount != null ? String(start.original_amount) : ""
     )
-    const [originalCurrency, setOriginalCurrency] = useState(transaction?.original_currency ?? "")
+    const [originalCurrency, setOriginalCurrency] = useState(start?.original_currency ?? "")
     const relatedToId = transaction?.related_to_id ?? relatedTo?.id ?? null
     const [relation, setRelation] = useState<TransactionRelation>(transaction?.relation ?? "fee")
     const [saving, setSaving] = useState(false)
@@ -143,7 +158,13 @@ export default function TransactionForm({ references, transaction, relatedTo, on
                 <button className="close-button" onClick={onClose} aria-label="Close">
                     ✖
                 </button>
-                <h2>{transaction ? "Edit spend" : relatedTo ? "Add a linked spend" : "Add a spend"}</h2>
+                <h2>{transaction
+                        ? "Edit spend"
+                        : relatedTo
+                          ? "Add a linked spend"
+                          : template?.is_recurring || startsRecurring
+                            ? "Add a recurring spend"
+                            : "Add a spend"}</h2>
                 <form onSubmit={handleSubmit}>
                     {relatedToId && (
                         <label>

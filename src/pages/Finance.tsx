@@ -96,11 +96,26 @@ function MonthCategories({ monthly }: { monthly: MonthlyStats }) {
 // are a click away.
 const PENDING_SHOWN = 5
 
+// Where to plan the month's recurring spends.
+function RecurringLink({ monthly }: { monthly: MonthlyStats }) {
+    return (
+        <Link className="finance-link" to={`/finance/recurring?year=${monthly.year}&month=${monthly.month}`}>
+            Plan recurring spends
+        </Link>
+    )
+}
+
 function Forecast({ monthly }: { monthly: MonthlyStats }) {
     const forecast = monthly.forecast
     const [showAllPending, setShowAllPending] = useState(false)
     if (!forecast) {
-        return null
+        return (
+            <div className="finance-card">
+                <h4 className="top-list-title">Recurring</h4>
+                <p className="finance-forecast-headline">{formatGBP(monthly.recurring_gbp)} this month</p>
+                <RecurringLink monthly={monthly} />
+            </div>
+        )
     }
     const scale = Math.max(forecast.projected_total_gbp, monthly.target_gbp, 1)
     const projectedOver = monthly.target_gbp > 0 && forecast.projected_total_gbp > monthly.target_gbp
@@ -167,6 +182,9 @@ function Forecast({ monthly }: { monthly: MonthlyStats }) {
                     )}
                 </>
             )}
+            <p>
+                <RecurringLink monthly={monthly} />
+            </p>
         </div>
     )
 }

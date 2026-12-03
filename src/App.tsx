@@ -31,6 +31,8 @@ import TransactionDetail from "./pages/finance/TransactionDetail"
 import Insights from "./pages/finance/Insights"
 import Budgets from "./pages/finance/Budgets"
 import Manage from "./pages/finance/Manage"
+import Recurring from "./pages/finance/Recurring"
+import Merchants from "./pages/finance/Merchants"
 import Squash from "./pages/Squash"
 import MatchDetail from "./pages/squash/MatchDetail"
 import GameDetail from "./pages/squash/GameDetail"
@@ -76,6 +78,8 @@ const App: React.FC = () => {
                         <Route path="/finance/insights" element={<Insights />} />
                         <Route path="/finance/budgets" element={<Budgets />} />
                         <Route path="/finance/manage" element={<Manage />} />
+                        <Route path="/finance/recurring" element={<Recurring />} />
+                        <Route path="/finance/merchants" element={<Merchants />} />
                         <Route path="/squash" element={<SquashHome />} />
                         <Route path="/squash/matches" element={<Squash />} />
                         <Route path="/squash/games" element={<SquashGames />} />

@@ -26,6 +26,18 @@ squash group's pages under `/squash`. All of them talk to
   (`scripts/static-routes.sh`, run as `postbuild`) so they answer 200 rather
   than going through `404.html`. Add a route there to give it one too.
 
+## Finance (`/finance`)
+
+- Pages in `src/pages/finance/` (the overview is `src/pages/Finance.tsx`),
+  requests and types in `components/finance/api.ts`. Every route is
+  admin-only. Keep it in step with the TheSammy2010 iOS app's
+  `Features/Finance`.
+- Recurring (`/finance/recurring`) plans a month's recurring spends from an
+  earlier month's (`recurring.ts`, mirroring the app's `RecurringPlan.swift`),
+  and Tidy up merchants (`/finance/merchants`, from Manage) suggests
+  merchants to merge (`merchantDuplicates.ts`, mirroring
+  `MerchantDuplicates.swift`) by the API's `POST /merchants/{id}/merge`.
+
 ## Squash (`/squash`)
 
 - Routes are in `src/App.tsx`, pages in `src/pages/squash/`, and components
