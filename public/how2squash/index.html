@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- A plain page rather than part of the React app, so search engines
+         read it as it is: what How2Squash is, in the words people search
+         with. The app's own pages are under /squash, behind sign-in. -->
+    <title>How2Squash: squash score tracker for Apple Watch, scored live with friends</title>
+    <meta name="description" content="Track squash matches with your friends from your Apple Watch. You and your opponent each score from your own wrist, kept in step live, with Elo ratings, rotations for three or more, achievements and stats. Free on iPhone and Apple Watch." />
+    <link rel="canonical" href="https://thesammy2010.com/how2squash/" />
+    <meta name="apple-itunes-app" content="app-id=6837332334" />
+    <meta name="theme-color" content="#0b0d12" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/how2squash-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/how2squash-180.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="How2Squash" />
+    <meta property="og:title" content="How2Squash: squash score tracker, scored live with friends" />
+    <meta property="og:description" content="Two watches, one match: you and your friend each score from your own Apple Watch, kept in step live." />
+    <meta property="og:url" content="https://thesammy2010.com/how2squash/" />
+    <meta property="og:image" content="https://thesammy2010.com/icons/how2squash-192.png" />
+    <meta name="twitter:card" content="summary" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "How2Squash",
+        "alternateName": ["How 2 Squash", "Squash score tracker", "Squash scorer for Apple Watch"],
+        "description": "Squash score tracker for iPhone and Apple Watch. You and your friends each score the same match from your own watch, kept in step live, with Elo ratings, rotations, achievements and stats.",
+        "operatingSystem": "iOS, watchOS",
+        "applicationCategory": "SportsApplication",
+        "url": "https://thesammy2010.com/how2squash/",
+        "downloadUrl": "https://apps.apple.com/gb/app/how2squash/id6837332334",
+        "installUrl": "https://apps.apple.com/gb/app/how2squash/id6837332334",
+        "image": "https://thesammy2010.com/icons/how2squash-192.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+        "featureList": [
+          "Both players score the same squash match live from their own Apple Watch",
+          "Rotations: three or more friends take turns, each match set up as the last ends",
+          "Singles and doubles, serve and service box followed for you",
+          "Elo ladder rated game by game, head-to-heads and rivalries",
+          "55 achievements to compare with friends",
+          "Heart rate and calories for each game"
+        ]
+      }
+    </script>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #14161c;
+        --muted: #5b6270;
+        --paper: #f6f4ef;
+        --card: #ffffff;
+        --line: #e3dfd6;
+        --accent: #e8590c;
+        --side1: #4c6ef5;
+        --side2: #f59f00;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #f1f2f5;
+          --muted: #a3a9b6;
+          --paper: #0b0d12;
+          --card: #151821;
+          --line: #262a35;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 48px 22px 64px; }
+      header { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+      header img { width: 72px; height: 72px; border-radius: 16px; }
+      header p { margin: 0; color: var(--muted); font-size: 15px; }
+      h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; }
+      h1 .two { color: var(--side1); }
+      h1 .one { color: var(--side2); }
+      .lead { font-size: 19px; color: var(--muted); margin: 0 0 24px; max-width: 34em; }
+      .get { display: inline-block; margin: 4px 0 40px; }
+      .get img { height: 52px; }
+      h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 6px; }
+      section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin-bottom: 14px; }
+      section p { margin: 0; color: var(--muted); }
+      .wrists { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; text-align: center; margin: 16px 0 4px; }
+      .wrist { border-radius: 14px; padding: 14px 8px; font-variant-numeric: tabular-nums; }
+      .wrist b { display: block; font-size: 34px; line-height: 1; }
+      .wrist span { font-size: 13px; }
+      .w1 { background: color-mix(in srgb, var(--side1) 16%, transparent); }
+      .w2 { background: color-mix(in srgb, var(--side2) 18%, transparent); }
+      .sync { font-size: 13px; color: var(--muted); }
+      footer { margin-top: 36px; font-size: 14px; color: var(--muted); }
+      footer a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/how2squash-180.png" alt="How2Squash app icon" width="72" height="72" />
+        <div>
+          <strong>How2Squash</strong>
+          <p>Squash score tracker for iPhone and Apple Watch</p>
+        </div>
+      </header>
+
+      <h1><span class="two">Two watches,</span> <span class="one">one match.</span> Track squash with your friends.</h1>
+      <p class="lead">
+        You and your opponent each keep score from your own Apple Watch, at the same time,
+        and the match stays in step on both wrists and every phone. No one has to stop to
+        check the score: tap your side for each point and play on.
+      </p>
+      <a class="get" href="https://apps.apple.com/gb/app/how2squash/id6837332334">
+        <img src="/badges/download-on-the-app-store.svg" alt="Download How2Squash on the App Store" />
+      </a>
+
+      <section>
+        <h2>Both players score, live</h2>
+        <p>
+          Scoring is shared: either of you can give a point, from either watch, and the other
+          sees it within a second. Who's serving, which service box, lets and strokes are all
+          followed for you, the same on every device, and friends can follow the match from
+          their phones as it happens.
+        </p>
+        <div class="wrists" aria-hidden="true">
+          <div class="wrist w1"><b>9</b><span>Your watch</span></div>
+          <div class="sync">kept in step</div>
+          <div class="wrist w2"><b>9</b><span>Their watch</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Rotations for three or more</h2>
+        <p>
+          Playing with a group, one match at a time? Start a rotation and each match is set up
+          as the last one ends, singles or doubles, so the next pair finds it waiting on their
+          watches instead of swapping teams by hand. Whoever's sitting out gets a tap when
+          they're up.
+        </p>
+      </section>
+
+      <section>
+        <h2>See how you and your friends compare</h2>
+        <p>
+          An Elo ladder rated game by game, your record against everyone you play, rivalries
+          and partnerships, comebacks and tie-breaks, for singles and doubles. Lay your Elo
+          over your friends' to see who's moving.
+        </p>
+      </section>
+
+      <section>
+        <h2>Achievements, heart rate and more</h2>
+        <p>
+          55 achievements to earn and compare. Your heart rate and calories through each game
+          from a watch workout. Double tap on Apple Watch to give yourself the point. Points
+          scored with no signal are kept and sent once you're back.
+        </p>
+      </section>
+
+      <footer>
+        Free on iPhone and Apple Watch. Already playing?
+        <a href="/squash">Open How2Squash on the web</a> ·
+        <a href="/privacy">Privacy</a> ·
+        <a href="/support">Support</a>
+      </footer>
+    </main>
+  </body>
+</html>
