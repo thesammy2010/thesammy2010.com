@@ -158,6 +158,9 @@ export interface Match extends MatchInput {
     // Who serves next while it's played; in doubles it goes round all four
     // in turn. Missing from an API from before
     serving_player_id?: string | null
+    // The rotation that made it (three or more taking turns, the API making
+    // each match as the last ends). Missing from an API from before
+    rotation_id?: string | null
     // Who serves first, from the racket the API spins as the match is
     // arranged. Null for a match arranged before then, or when hidden
     first_serving_side?: Side | null
