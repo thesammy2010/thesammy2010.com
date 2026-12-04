@@ -6,7 +6,7 @@
 # for a broken link.
 set -eu
 
-for route in support privacy; do
+for route in support privacy squash; do
     mkdir -p "build/$route"
     cp build/index.html "build/$route/index.html"
 done

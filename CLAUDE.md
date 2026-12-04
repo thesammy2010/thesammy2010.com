@@ -25,6 +25,12 @@ squash group's pages under `/squash`. All of them talk to
   and `/privacy` for the App Store, get their own `index.html` in the build
   (`scripts/static-routes.sh`, run as `postbuild`) so they answer 200 rather
   than going through `404.html`. Add a route there to give it one too.
+- `/how2squash/` is How2Squash's page for search engines and anyone
+  searching for the app: plain HTML in `public/how2squash/index.html`, not
+  React, so crawlers read it as it is, with the App Store link and Safari's
+  app banner. Keep it in step with the App Store listing (name "How2Squash:
+  Squash Tracker", subtitle "Friends score live on Watch"), leading with
+  both players scoring from their own watch. `public/sitemap.xml` lists it.
 
 ## Finance (`/finance`)
 
