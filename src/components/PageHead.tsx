@@ -31,6 +31,28 @@ function setIcons(squash: boolean) {
     })
 }
 
+const SQUASH_DESCRIPTION =
+    "How2Squash: track squash with your friends. You and your opponent each score from your own Apple Watch, kept in step live."
+
+// Sets a <meta name=...>, adding it if index.html hasn't one, or takes it
+// away with no content.
+function setMeta(name: string, content: string | null) {
+    let meta = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+    if (content === null) {
+        meta?.remove()
+        return
+    }
+    if (!meta) {
+        meta = document.createElement("meta")
+        meta.name = name
+        document.head.appendChild(meta)
+    }
+    meta.content = content
+}
+
+// The site's own description, as index.html has it, kept to put back.
+let siteDescription: string | null = null
+
 // Keeps the tab's title and icon in step with the page, on every route change.
 export default function PageHead() {
     const { pathname } = useLocation()
@@ -40,6 +62,13 @@ export default function PageHead() {
     }, [pathname])
     useEffect(() => {
         setIcons(squash)
+        // What search engines show for a squash page, and Safari's banner
+        // offering the app
+        if (siteDescription === null) {
+            siteDescription = document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ?? ""
+        }
+        setMeta("description", squash ? SQUASH_DESCRIPTION : siteDescription)
+        setMeta("apple-itunes-app", squash ? "app-id=6837332334" : null)
     }, [squash])
     return null
 }
