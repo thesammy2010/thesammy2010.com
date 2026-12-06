@@ -3067,3 +3067,12 @@ select.squash-pill,
     height: 40px;
     width: auto;
 }
+
+/* Last used, Nearest and No venue, under where a match is */
+.squash-venue-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin: -4px 0 8px;
+}

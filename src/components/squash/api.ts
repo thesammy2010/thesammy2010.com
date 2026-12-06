@@ -297,6 +297,10 @@ export interface VenueInput {
 
 export interface Venue extends VenueInput {
     id: string
+    // Where it is, from its postcode, for offering the nearest. Absent from
+    // an API from before, and null for one an admin added.
+    latitude?: number | null
+    longitude?: number | null
 }
 
 // A player's place on the Elo ladder. Everyone starts on 1000.
