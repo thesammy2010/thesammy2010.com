@@ -8,10 +8,12 @@ const ROLE_OPTIONS: UserRole[] = ["guest", "viewer", "editor", "admin"]
 interface Props {
     value: UserRole
     onChange: (role: UserRole) => void
+    // The roles to offer, when not all of them mean something
+    options?: UserRole[]
 }
 
-export default function RoleSelect({ value, onChange }: Props) {
-    const options: UserRole[] = value === "squash" ? ["guest", "squash", ...ROLE_OPTIONS.slice(1)] : ROLE_OPTIONS
+export default function RoleSelect({ value, onChange, options: offered = ROLE_OPTIONS }: Props) {
+    const options: UserRole[] = value === "squash" ? ["guest", "squash", ...offered.slice(1)] : offered
     return (
         <div className="role-select" role="radiogroup">
             {options.map((role) => (

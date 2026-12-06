@@ -13,7 +13,8 @@ const TOKEN_KEY = "go-heavier-google-id-token"
 // so a plain placeholder string like "fake-token" silently signs the test
 // back out before roles.ts ever sees it. This builds a fake-but-shaped one.
 function fakeJwt(): string {
-    const base64url = (obj: object) => btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+    const base64url = (obj: object) =>
+        btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
     const header = base64url({ alg: "none", typ: "JWT" })
     const payload = base64url({ exp: Math.floor(Date.now() / 1000) + 3600 })
     return `${header}.${payload}.signature`
@@ -21,12 +22,19 @@ function fakeJwt(): string {
 
 interface Setup {
     role?: string | null
+    projectRoles?: Record<string, string>
     ownUserId?: string
     endpoints?: Record<string, Record<string, string | null>>
     signedIn?: boolean
 }
 
-async function loadRoles({ role = "guest", ownUserId = "user-1", endpoints = {}, signedIn = true }: Setup = {}) {
+async function loadRoles({
+    role = "guest",
+    projectRoles,
+    ownUserId = "user-1",
+    endpoints = {},
+    signedIn = true
+}: Setup = {}) {
     jest.resetModules()
 
     if (signedIn) {
@@ -40,7 +48,10 @@ async function loadRoles({ role = "guest", ownUserId = "user-1", endpoints = {},
             return Promise.resolve({ ok: true, json: () => Promise.resolve(endpoints) } as Response)
         }
         if (url.includes("/users")) {
-            return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: ownUserId, role }) } as Response)
+            return Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve({ id: ownUserId, role, roles: projectRoles })
+            } as Response)
         }
         return Promise.reject(new Error(`Unexpected fetch: ${url}`))
     }) as jest.Mock as typeof fetch
@@ -190,5 +201,45 @@ describe("isAccessReady / subscribeAccessReady", () => {
         roles.subscribeAccessReady(listener)
 
         expect(listener).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe("roles per project", () => {
+    const endpoints = {
+        "/go-heavier/sessions": { GET: "admin" },
+        "/finance/transactions": { GET: "admin" },
+        "/squash/players": { GET: "guest", POST: "admin" },
+        "/admin/users": { GET: "admin" }
+    }
+
+    it("checks each route against its own project's role", async () => {
+        const roles = await loadRoles({
+            role: "guest",
+            projectRoles: { "go-heavier": "admin", finance: "admin", squash: "guest" },
+            endpoints
+        })
+
+        expect(roles.canAccess("GET", "/go-heavier/sessions")).toBe(true)
+        expect(roles.canAccess("GET", "/finance/transactions")).toBe(true)
+        expect(roles.canAccess("POST", "/squash/players")).toBe(false)
+        expect(roles.canAccess("GET", "/admin/users")).toBe(false)
+        expect(roles.getRole("squash")).toBe("guest")
+        expect(roles.getRole()).toBe("guest")
+    })
+
+    it("lets a squash admin run the group without Go Heavier or Finance", async () => {
+        const roles = await loadRoles({ role: "guest", projectRoles: { squash: "admin" }, endpoints })
+
+        expect(roles.canAccess("POST", "/squash/players")).toBe(true)
+        expect(roles.canAccess("GET", "/go-heavier/sessions")).toBe(false)
+        expect(roles.canAccess("GET", "/finance/transactions")).toBe(false)
+    })
+
+    it("goes by the account's role with an API from before", async () => {
+        const roles = await loadRoles({ role: "admin", endpoints })
+
+        expect(roles.canAccess("GET", "/go-heavier/sessions")).toBe(true)
+        expect(roles.canAccess("POST", "/squash/players")).toBe(true)
+        expect(roles.getRole("finance")).toBe("admin")
     })
 })
