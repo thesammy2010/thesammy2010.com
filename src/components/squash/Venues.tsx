@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react"
 
 import { squashApi, Venue, VenueInput } from "./api"
+import { venueMatches } from "./venuePicking"
 
 const input = (venue: Venue, changes: Partial<VenueInput>): VenueInput => ({
     name: venue.name,
@@ -78,6 +79,7 @@ export default function Venues() {
     const [name, setName] = useState("")
     const [address, setAddress] = useState("")
     const [editing, setEditing] = useState<string | null>(null)
+    const [search, setSearch] = useState("")
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
@@ -122,6 +124,16 @@ export default function Venues() {
         <div className="squash-card">
             <h4 className="squash-card-title">Venues</h4>
             <p className="squash-muted">Where the group plays, for picking when arranging a match.</p>
+            {venues !== null && venues.length > 10 && (
+                <input
+                    className="squash-input"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by name or postcode"
+                    aria-label="Search venues"
+                />
+            )}
 
             {venues === null ? (
                 <p className="squash-muted">Loading venues...</p>
@@ -129,62 +141,64 @@ export default function Venues() {
                 venues.length > 0 && (
                     <table className="squash-table squash-venues">
                         <tbody>
-                            {venues.map((venue) =>
-                                editing === venue.id ? (
-                                    <tr key={venue.id}>
-                                        <td colSpan={2}>
-                                            <VenueEditor
-                                                venue={venue}
-                                                busy={busy}
-                                                onCancel={() => setEditing(null)}
-                                                onSave={(changes) =>
-                                                    run(async () => {
-                                                        await squashApi.updateVenue(venue.id, input(venue, changes))
-                                                        setEditing(null)
-                                                    })
-                                                }
-                                            />
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    <tr key={venue.id} className={venue.is_active ? "" : "squash-inactive"}>
-                                        <th scope="row">
-                                            {venue.name}
-                                            {venue.address && (
-                                                <span className="squash-muted squash-pending">{venue.address}</span>
-                                            )}
-                                            {venue.notes && (
-                                                <span className="squash-muted squash-pending">{venue.notes}</span>
-                                            )}
-                                        </th>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="squash-text-button"
-                                                disabled={busy}
-                                                onClick={() => setEditing(venue.id)}
-                                            >
-                                                Edit
-                                            </button>
-                                            <button
-                                                type="button"
-                                                className="squash-text-button"
-                                                disabled={busy}
-                                                onClick={() =>
-                                                    run(() =>
-                                                        squashApi.updateVenue(
-                                                            venue.id,
-                                                            input(venue, { is_active: !venue.is_active })
+                            {venues
+                                .filter((v) => v.id === editing || venueMatches(v, search))
+                                .map((venue) =>
+                                    editing === venue.id ? (
+                                        <tr key={venue.id}>
+                                            <td colSpan={2}>
+                                                <VenueEditor
+                                                    venue={venue}
+                                                    busy={busy}
+                                                    onCancel={() => setEditing(null)}
+                                                    onSave={(changes) =>
+                                                        run(async () => {
+                                                            await squashApi.updateVenue(venue.id, input(venue, changes))
+                                                            setEditing(null)
+                                                        })
+                                                    }
+                                                />
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        <tr key={venue.id} className={venue.is_active ? "" : "squash-inactive"}>
+                                            <th scope="row">
+                                                {venue.name}
+                                                {venue.address && (
+                                                    <span className="squash-muted squash-pending">{venue.address}</span>
+                                                )}
+                                                {venue.notes && (
+                                                    <span className="squash-muted squash-pending">{venue.notes}</span>
+                                                )}
+                                            </th>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    className="squash-text-button"
+                                                    disabled={busy}
+                                                    onClick={() => setEditing(venue.id)}
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="squash-text-button"
+                                                    disabled={busy}
+                                                    onClick={() =>
+                                                        run(() =>
+                                                            squashApi.updateVenue(
+                                                                venue.id,
+                                                                input(venue, { is_active: !venue.is_active })
+                                                            )
                                                         )
-                                                    )
-                                                }
-                                            >
-                                                {venue.is_active ? "Stop using" : "Use again"}
-                                            </button>
-                                        </td>
-                                    </tr>
-                                )
-                            )}
+                                                    }
+                                                >
+                                                    {venue.is_active ? "Stop using" : "Use again"}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    )
+                                )}
                         </tbody>
                     </table>
                 )

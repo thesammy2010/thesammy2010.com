@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react"
 import { Match, MatchFormat, MatchInput, Player, Side, squashApi, Venue } from "./api"
 import { advancedTracking, fromLocalInput, toLocalInput } from "./format"
 import { useCanAccess } from "../../roles"
+import { recentVenueIds, venueChoices, venueNamed } from "./venuePicking"
 import "../go_heavier/LocationForm.css"
 import "./Squash.css"
 
@@ -16,9 +17,6 @@ interface Props {
     onClose: () => void
     onSaved: (match: Match) => void
 }
-
-// The venue picker's choice that adds a venue rather than picking one
-const NEW_VENUE = "new"
 
 // Open-ended first, as most matches are played until people stop
 const BEST_OF_OPTIONS: { value: string; label: string }[] = [
@@ -48,9 +46,12 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
     const [bestOf, setBestOf] = useState(match?.best_of ? String(match.best_of) : "")
     const [pointsTo, setPointsTo] = useState(String(match?.points_to ?? 11))
     const [playedAt, setPlayedAt] = useState(toLocalInput(match ? match.played_at : new Date()))
-    const [venueId, setVenueId] = useState(match?.venue_id ?? "")
+    // The venue's name as typed or picked from the suggestions, as there
+    // are too many (all of London's) for a dropdown
+    const [venueText, setVenueText] = useState("")
     const [venues, setVenues] = useState<Venue[] | null>(null)
-    const [newVenue, setNewVenue] = useState("")
+    // Where you've played, the most recent first, offered first
+    const [recentVenues, setRecentVenues] = useState<string[]>([])
     const canAddVenue = useCanAccess("POST", "/squash/venues")
     const [notes, setNotes] = useState(match?.notes ?? "")
     const [isUnranked, setIsUnranked] = useState(match?.is_unranked ?? false)
@@ -95,18 +96,33 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
     }
 
     // Every venue, so a match at one the group has stopped using keeps it;
-    // only the active ones are offered otherwise.
+    // only the active ones are offered otherwise. A new match starts where
+    // you last played, which is usually where the next one is.
+    const meId = me?.id
+    const matchVenueId = match?.venue_id
+    const isNew = !match
     useEffect(() => {
         let cancelled = false
-        squashApi.venues(true).then(
-            (all) => !cancelled && setVenues(all),
-            () => !cancelled && setVenues([])
-        )
+        const yours = meId ? squashApi.matches({ player_id: meId }, 1).catch(() => []) : Promise.resolve([])
+        Promise.all([squashApi.venues(true).catch(() => [] as Venue[]), yours]).then(([all, played]) => {
+            if (cancelled) {
+                return
+            }
+            const recent = recentVenueIds(played)
+            setVenues(all)
+            setRecentVenues(recent)
+            const start =
+                matchVenueId ?? (isNew ? recent.find((id) => all.some((v) => v.id === id && v.is_active)) : null)
+            const name = all.find((v) => v.id === start)?.name
+            if (name) {
+                setVenueText((typed) => typed || name)
+            }
+        })
         return () => {
             cancelled = true
         }
-    }, [])
-    const venueOptions = (venues ?? []).filter((v) => v.is_active || v.id === match?.venue_id)
+    }, [meId, matchVenueId, isNew])
+    const venueOptions = venueChoices(venues ?? [], recentVenues, match?.venue_id)
 
     // Someone already in a match can't be picked twice, so each slot only
     // offers the players not chosen in another one.
@@ -129,25 +145,22 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
         setSaving(true)
         setError(null)
         try {
-            // A venue typed in is added first, so the match can be saved there
-            const venue =
-                venueId === NEW_VENUE
-                    ? await squashApi.createVenue({
-                          name: newVenue.trim(),
-                          address: null,
-                          notes: null,
-                          is_active: true
-                      })
-                    : null
-            if (venue) {
+            // A venue typed in that isn't one yet is added first, by an
+            // admin, so the match can be saved there
+            const typed = venueText.trim()
+            let venue = venueNamed(venues ?? [], typed) ?? null
+            if (typed && !venue) {
+                if (!canAddVenue) {
+                    throw new Error(`No venue called \u201C${typed}\u201D. Pick one of those suggested.`)
+                }
+                venue = await squashApi.createVenue({ name: typed, address: null, notes: null, is_active: true })
                 setVenues([...(venues ?? []), venue])
-                setVenueId(venue.id)
             }
             const body: MatchInput = {
                 format,
                 status: match?.status ?? "scheduled",
                 played_at: fromLocalInput(playedAt),
-                venue_id: venue ? venue.id : venueId || null,
+                venue_id: venue?.id ?? null,
                 points_to: Number(pointsTo),
                 best_of: bestOf === "" ? null : Number(bestOf),
                 notes: notes.trim() || null,
@@ -293,41 +306,27 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                         </label>
                         <label>
                             <span>Where</span>
-                            <select
-                                value={venueId}
-                                onChange={(e) => setVenueId(e.target.value)}
+                            <input
+                                type="search"
+                                list="squash-venues"
+                                value={venueText}
+                                onChange={(e) => setVenueText(e.target.value)}
+                                maxLength={255}
+                                placeholder={venues === null ? "Loading venues..." : "Name or postcode"}
                                 disabled={venues === null}
-                            >
-                                <option value="">
-                                    {venues === null
-                                        ? "Loading venues..."
-                                        : venueOptions.length === 0 && !canAddVenue
-                                        ? "No venues yet"
-                                        : "Not set"}
-                                </option>
+                                autoComplete="off"
+                            />
+                            <datalist id="squash-venues">
                                 {venueOptions.map((v) => (
-                                    <option key={v.id} value={v.id}>
-                                        {v.name}
-                                        {v.is_active ? "" : " (no longer used)"}
+                                    <option key={v.id} value={v.name}>
+                                        {[v.address, v.is_active ? null : "no longer used"].filter(Boolean).join(" · ")}
                                     </option>
                                 ))}
-                                {canAddVenue && <option value={NEW_VENUE}>+ New venue...</option>}
-                            </select>
+                            </datalist>
                         </label>
                     </div>
-                    {venueId === NEW_VENUE && (
-                        <label>
-                            <span>New venue</span>
-                            <input
-                                type="text"
-                                value={newVenue}
-                                onChange={(e) => setNewVenue(e.target.value)}
-                                maxLength={255}
-                                placeholder="Such as the club's name"
-                                required
-                                autoFocus
-                            />
-                        </label>
+                    {canAddVenue && venues !== null && venueText.trim() && !venueNamed(venues, venueText) && (
+                        <p className="squash-muted">Not a venue yet: saving adds it.</p>
                     )}
                     {venues !== null && venueOptions.length === 0 && !canAddVenue && (
                         <p className="squash-muted">An admin adds venues on the Players page.</p>
