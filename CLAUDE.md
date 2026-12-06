@@ -58,6 +58,16 @@ squash.thesammy2010.com. All of them talk to
   there; the About page links to them. The App Store's links to them here
   redirect.
 
+## Roles
+
+- Roles are per project (`roles` on `GET /users`, read in `roles.ts`, the
+  API's ADR 0033): a route's role is the caller's in the project its path
+  starts with (`go-heavier`, `finance`, `squash`), or the account's, which
+  only manages users. A project's admin is `useIsAdmin("squash")` and the
+  like; bare `useIsAdmin()` is the account's. The admin pages set each one
+  (`ProjectRoles.tsx`), and the dashboard links a squash admin to the
+  squash site's requests.
+
 ## Go Heavier (`/go-heavier`)
 
 - Pages in `src/pages/go_heavier/` (the dashboard is `src/pages/GoHeavier.tsx`),

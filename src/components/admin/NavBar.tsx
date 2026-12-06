@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
+import { useIsAdmin } from "../../roles"
 import "./NavBar.css"
 
-const LINKS = [
+// Managing users is for the account's admins. Squash requests are on the
+// squash site, where its own admins reach them.
+const LINKS: { to: string; label: string; for?: "account" }[] = [
     { to: "/admin", label: "🏠 Dashboard" },
-    { to: "/admin/provision", label: "➕ Provision" },
-    { to: "/admin/users", label: "👥 Users" }
+    { to: "/admin/provision", label: "➕ Provision", for: "account" },
+    { to: "/admin/users", label: "👥 Users", for: "account" }
 ]
 
 export default function AdminNavBar() {
     const location = useLocation()
+    const isAccountAdmin = useIsAdmin()
+    const links = LINKS.filter((link) => !link.for || isAccountAdmin)
     const [menuOpen, setMenuOpen] = useState(false)
     const isActive = (to: string) => location.pathname === to
 
@@ -33,7 +38,7 @@ export default function AdminNavBar() {
                     {menuOpen ? "✕" : "☰"}
                 </button>
                 <nav className={`admin-navbar-links ${menuOpen ? "open" : ""}`}>
-                    {LINKS.map((link) => (
+                    {links.map((link) => (
                         <Link key={link.to} to={link.to} className={isActive(link.to) ? "active" : ""}>
                             {link.label}
                         </Link>
