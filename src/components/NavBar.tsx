@@ -9,7 +9,10 @@ import "./NavBar.css"
 
 export default function NavBar() {
     const location = useLocation()
-    const isAdmin = useIsAdmin()
+    // Managing users, or running the squash group: both are under Admin
+    const isAccountAdmin = useIsAdmin()
+    const isSquashAdmin = useIsAdmin("squash")
+    const isAdmin = isAccountAdmin || isSquashAdmin
     // Go Heavier is admin-only for now, so like Finance it's only offered to
     // someone who can open it rather than to everyone who'd then be refused.
     const canSeeGoHeavier = useCanAccess("GET", "/go-heavier/sessions")

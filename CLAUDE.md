@@ -105,7 +105,12 @@ squash group's pages under `/squash`. All of them talk to
 - The Players tab (everyone in the group) is for admins only; players
   get Friends, and a player's page links back there.
 - Access comes from `GET /squash/players/me` (`useSquashAccess`), not from
-  roles. Squash is for players, plus admins who don't play.
+  roles. Squash is for players, plus squash admins who don't play.
+- Roles are per project (`roles` on `GET /users`, read in `roles.ts`): a
+  route's role is the caller's in the project its path starts with
+  (`go-heavier`, `finance`, `squash`), or the account's, which only manages
+  users. A squash admin is `useIsAdmin("squash")`; bare `useIsAdmin()` is
+  the account's. The admin pages set each one (`ProjectRoles.tsx`).
 - Scoring live (`LiveScorer.tsx`) sends each rally against the match's
   `version`. A 409 comes back as `StaleMatchError` carrying the current match.
 - Game/match rules (`format.ts`) mirror the API's

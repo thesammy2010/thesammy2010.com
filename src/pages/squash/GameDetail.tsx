@@ -42,7 +42,7 @@ export default function GameDetail() {
     const { id = "", number = "" } = useParams()
     const gameNumber = Number(number)
     const simple = useSimpleView()
-    const isAdmin = useIsAdmin()
+    const isAdmin = useIsAdmin("squash")
     const ownUserId = useOwnUserId()
     // The rally whose time is being corrected
     const [fixing, setFixing] = useState<number | null>(null)

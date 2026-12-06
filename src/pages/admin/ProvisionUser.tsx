@@ -2,9 +2,9 @@ import React, { useState } from "react"
 
 import { API_URL, ApiError } from "../../configs"
 import { apiFetch } from "../../auth"
-import { isSignedIn, useCanAccess, useIsAdmin, UserRole } from "../../roles"
+import { isSignedIn, ProjectRoles as Roles, useCanAccess, useIsAdmin, UserRole } from "../../roles"
 import AdminNavBar from "../../components/admin/NavBar"
-import RoleSelect from "../../components/admin/RoleSelect"
+import ProjectRoles from "../../components/admin/ProjectRoles"
 import SignInPrompt from "../../components/SignInPrompt"
 import "./AdminForms.css"
 
@@ -22,6 +22,7 @@ export default function ProvisionUser() {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
     const [role, setRole] = useState<UserRole>("guest")
+    const [roles, setRoles] = useState<Roles>({})
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [result, setResult] = useState<UserResult | null>(null)
@@ -38,6 +39,7 @@ export default function ProvisionUser() {
                 body: JSON.stringify({
                     google_account_id: googleAccountId || undefined,
                     role,
+                    roles,
                     name: name || undefined,
                     email: email || undefined
                 })
@@ -53,6 +55,7 @@ export default function ProvisionUser() {
             setName("")
             setEmail("")
             setRole("guest")
+            setRoles({})
         } catch (err) {
             setError((err as Error).message)
         } finally {
@@ -74,9 +77,8 @@ export default function ProvisionUser() {
                             <div className="admin-form-hero">
                                 <h1>➕ Provision a User</h1>
                                 <p>
-                                    Set someone up with a starting role before they've signed in, by their
-                                    email - they're claimed automatically the first time they actually sign
-                                    in with Google.
+                                    Set someone up with a starting role before they've signed in, by their email -
+                                    they're claimed automatically the first time they actually sign in with Google.
                                 </p>
                             </div>
                             <form onSubmit={handleSubmit} className="admin-form">
@@ -99,10 +101,16 @@ export default function ProvisionUser() {
                                         placeholder="Their name"
                                     />
                                 </label>
-                                <label>
-                                    Starting Role
-                                    <RoleSelect value={role} onChange={setRole} />
-                                </label>
+                                <div className="admin-form-field">
+                                    Starting Roles
+                                    <ProjectRoles
+                                        role={role}
+                                        roles={roles}
+                                        onChange={(next, project) =>
+                                            project ? setRoles((prev) => ({ ...prev, [project]: next })) : setRole(next)
+                                        }
+                                    />
+                                </div>
                                 <label>
                                     Google Account ID{" "}
                                     <span className="admin-form-optional">
@@ -119,8 +127,7 @@ export default function ProvisionUser() {
                                 {error && <p className="admin-error">{error}</p>}
                                 {result && (
                                     <p className="admin-success">
-                                        Created {result.name || result.email || <code>{result.id}</code>} as{" "}
-                                        <strong>{result.role}</strong>.
+                                        Created {result.name || result.email || <code>{result.id}</code>}.
                                     </p>
                                 )}
                                 <div className="admin-form-actions">

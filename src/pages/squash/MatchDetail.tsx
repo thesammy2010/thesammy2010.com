@@ -186,7 +186,7 @@ function EnterGame({
 export default function MatchDetail() {
     const { id = "" } = useParams()
     const navigate = useNavigate()
-    const isAdmin = useIsAdmin()
+    const isAdmin = useIsAdmin("squash")
     const ownUserId = useOwnUserId()
     const simple = useSimpleView()
     const [editing, setEditing] = useState(false)
