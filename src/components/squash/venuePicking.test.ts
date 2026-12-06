@@ -1,5 +1,5 @@
 import { Match, Venue } from "./api"
-import { recentVenueIds, venueChoices, venueMatches, venueNamed } from "./venuePicking"
+import { nearestVenue, recentVenueIds, venueChoices, venueMatches, venueNamed } from "./venuePicking"
 
 const venue = (id: string, name: string, is_active = true) =>
     ({ id, name, address: null, notes: null, is_active }) as Venue
@@ -40,4 +40,21 @@ test("searches venues by name or postcode, with or without its space", () => {
     expect(venueMatches(harrow, "ha35bd")).toBe(true)
     expect(venueMatches(harrow, "SW1")).toBe(false)
     expect(venueMatches(venue("s", "Somewhere"), "HA3")).toBe(false)
+})
+
+test("the nearest is one still played at that says where it is", () => {
+    const at = (id: string, latitude: number | null, longitude: number | null, active = true) =>
+        ({ ...venue(id, id, active), latitude, longitude }) as Venue
+    // Standing by Harrow on the Hill station
+    const venues = [
+        at("harrow", 51.59253, -0.32742),
+        at("vale", 51.5559, -0.304),
+        // Nearer, but no longer played at, or not saying where it is
+        at("closed", 51.5794, -0.3372, false),
+        at("somewhere", null, null)
+    ]
+    const [nearest, metres] = nearestVenue(venues, 51.5793, -0.3373)!
+    expect(nearest.id).toBe("harrow")
+    expect(Math.abs(metres - 1600)).toBeLessThan(200)
+    expect(nearestVenue([at("somewhere", null, null)], 51.5, -0.3)).toBeNull()
 })

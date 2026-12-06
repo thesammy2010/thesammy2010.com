@@ -50,3 +50,26 @@ export function venueMatches(venue: Venue, search: string): boolean {
     const squashed = (text: string) => text.replace(/\s+/g, "").toLocaleLowerCase()
     return !!venue.address && squashed(venue.address).includes(squashed(typed))
 }
+
+// The closest venue still played at, and how far in metres, of those that
+// say where they are.
+export function nearestVenue(venues: Venue[], latitude: number, longitude: number): [Venue, number] | null {
+    const radians = (degrees: number) => (degrees * Math.PI) / 180
+    let best: [Venue, number] | null = null
+    for (const venue of venues) {
+        if (!venue.is_active || venue.latitude == null || venue.longitude == null) {
+            continue
+        }
+        // Haversine, on a round Earth: near enough for a few miles.
+        const dLat = radians(venue.latitude - latitude)
+        const dLng = radians(venue.longitude - longitude)
+        const a =
+            Math.sin(dLat / 2) ** 2 +
+            Math.cos(radians(latitude)) * Math.cos(radians(venue.latitude)) * Math.sin(dLng / 2) ** 2
+        const metres = 2 * 6_371_000 * Math.asin(Math.sqrt(a))
+        if (!best || metres < best[1]) {
+            best = [venue, metres]
+        }
+    }
+    return best
+}

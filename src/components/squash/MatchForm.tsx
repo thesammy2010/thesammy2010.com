@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 import { Match, MatchFormat, MatchInput, Player, Side, squashApi, Venue } from "./api"
 import { advancedTracking, fromLocalInput, toLocalInput } from "./format"
 import { useCanAccess } from "../../roles"
-import { recentVenueIds, venueChoices, venueNamed } from "./venuePicking"
+import { nearestVenue, recentVenueIds, venueChoices, venueNamed } from "./venuePicking"
 import "../go_heavier/LocationForm.css"
 import "./Squash.css"
 
@@ -123,6 +123,35 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
         }
     }, [meId, matchVenueId, isNew])
     const venueOptions = venueChoices(venues ?? [], recentVenues, match?.venue_id)
+    const lastVenue = recentVenues.map((id) => venues?.find((v) => v.id === id && v.is_active)).find(Boolean)
+    // Where you are, asked for only when Nearest is pressed, and kept on
+    // this device: the venues say where they are, and the nearest is
+    // worked out here.
+    const [locating, setLocating] = useState(false)
+    const [locateError, setLocateError] = useState<string | null>(null)
+    // On a phone, where it's worth it: a computer only guesses from its network
+    const onPhone = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches
+    const canLocate = onPhone && "geolocation" in navigator && (venues ?? []).some((v) => v.latitude != null)
+    const useNearest = () => {
+        setLocating(true)
+        setLocateError(null)
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => {
+                setLocating(false)
+                const found = nearestVenue(venues ?? [], coords.latitude, coords.longitude)
+                if (found) {
+                    setVenueText(found[0].name)
+                } else {
+                    setLocateError("No venue nearby says where it is.")
+                }
+            },
+            () => {
+                setLocating(false)
+                setLocateError("Couldn't tell where you are.")
+            },
+            { timeout: 10_000, maximumAge: 300_000 }
+        )
+    }
 
     // Someone already in a match can't be picked twice, so each slot only
     // offers the players not chosen in another one.
@@ -325,6 +354,35 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                             </datalist>
                         </label>
                     </div>
+                    {venues !== null && (lastVenue || canLocate || venueText) && (
+                        <p className="squash-venue-shortcuts">
+                            {lastVenue && lastVenue.name !== venueText && (
+                                <button
+                                    type="button"
+                                    className="squash-text-button"
+                                    onClick={() => setVenueText(lastVenue.name)}
+                                >
+                                    Last used: {lastVenue.name}
+                                </button>
+                            )}
+                            {canLocate && (
+                                <button
+                                    type="button"
+                                    className="squash-text-button"
+                                    disabled={locating}
+                                    onClick={useNearest}
+                                >
+                                    {locating ? "Finding the nearest..." : "Nearest"}
+                                </button>
+                            )}
+                            {venueText && (
+                                <button type="button" className="squash-text-button" onClick={() => setVenueText("")}>
+                                    No venue
+                                </button>
+                            )}
+                            {locateError && <span className="squash-muted">{locateError}</span>}
+                        </p>
+                    )}
                     {canAddVenue && venues !== null && venueText.trim() && !venueNamed(venues, venueText) && (
                         <p className="squash-muted">Not a venue yet: saving adds it.</p>
                     )}
