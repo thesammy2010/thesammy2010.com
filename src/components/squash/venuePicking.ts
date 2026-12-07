@@ -37,18 +37,21 @@ export function venueNamed(venues: Venue[], typed: string): Venue | undefined {
     return name ? venues.find((v) => v.name.toLocaleLowerCase() === name) : undefined
 }
 
-// Whether a venue matches a search, by name or address. Spaces are ignored
-// in the address, so "ha35bd" finds "HA3 5BD".
+// Whether a venue matches a search, by name, town or address. Spaces are
+// ignored, so "ha35bd" finds "HA3 5BD" and "stalbans" finds "St. Albans".
 export function venueMatches(venue: Venue, search: string): boolean {
-    const typed = search.trim().toLocaleLowerCase()
+    const squashed = (text: string) => text.replace(/[\s.]+/g, "").toLocaleLowerCase()
+    const typed = squashed(search)
     if (!typed) {
         return true
     }
-    if (venue.name.toLocaleLowerCase().includes(typed)) {
-        return true
-    }
-    const squashed = (text: string) => text.replace(/\s+/g, "").toLocaleLowerCase()
-    return !!venue.address && squashed(venue.address).includes(squashed(typed))
+    return [venue.name, venue.town, venue.address].some((text) => !!text && squashed(text).includes(typed))
+}
+
+// What picks a venue out in a list beside its name: its town, then its
+// address.
+export function venueDetail(venue: Venue): string | null {
+    return [venue.town, venue.address].filter(Boolean).join(" · ") || null
 }
 
 // The closest venue still played at, and how far in metres, of those that

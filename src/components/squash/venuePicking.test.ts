@@ -1,5 +1,5 @@
 import { Match, Venue } from "./api"
-import { nearestVenue, recentVenueIds, venueChoices, venueMatches, venueNamed } from "./venuePicking"
+import { nearestVenue, recentVenueIds, venueChoices, venueDetail, venueMatches, venueNamed } from "./venuePicking"
 
 const venue = (id: string, name: string, is_active = true) =>
     ({ id, name, address: null, notes: null, is_active }) as Venue
@@ -40,6 +40,18 @@ test("searches venues by name or postcode, with or without its space", () => {
     expect(venueMatches(harrow, "ha35bd")).toBe(true)
     expect(venueMatches(harrow, "SW1")).toBe(false)
     expect(venueMatches(venue("s", "Somewhere"), "HA3")).toBe(false)
+})
+
+test("searches venues by the town they're in, which the address may not name", () => {
+    const vale = { ...venue("v", "Vale Farm Sports Centre"), address: "Watford Road Wembley HA0 3HG", town: "Brent" }
+    const albans = { ...venue("a", "Batchwood"), town: "St. Albans" }
+    expect(venueMatches(vale, "brent")).toBe(true)
+    expect(venueMatches(vale, "wembley")).toBe(true)
+    expect(venueMatches(albans, "st albans")).toBe(true)
+    expect(venueMatches(albans, "stalbans")).toBe(true)
+    expect(venueMatches(vale, "leeds")).toBe(false)
+    expect(venueDetail(vale)).toBe("Brent · Watford Road Wembley HA0 3HG")
+    expect(venueDetail(venue("s", "Somewhere"))).toBeNull()
 })
 
 test("the nearest is one still played at that says where it is", () => {

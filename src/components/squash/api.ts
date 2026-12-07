@@ -301,6 +301,9 @@ export interface Venue extends VenueInput {
     // an API from before, and null for one an admin added.
     latitude?: number | null
     longitude?: number | null
+    // The town or city it's in, from its postcode, for searching by: the
+    // parish (Truro), else the borough or district (Harrow, Leeds).
+    town?: string | null
 }
 
 // A player's place on the Elo ladder. Everyone starts on 1000.
