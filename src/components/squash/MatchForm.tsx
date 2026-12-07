@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react"
 import { Match, MatchFormat, MatchInput, Player, Side, squashApi, Venue } from "./api"
 import { advancedTracking, fromLocalInput, toLocalInput } from "./format"
 import { useCanAccess } from "../../roles"
-import { nearestVenue, recentVenueIds, venueChoices, venueNamed } from "./venuePicking"
+import { nearestVenue, recentVenueIds, venueChoices, venueDetail, venueNamed } from "./venuePicking"
 import "../go_heavier/LocationForm.css"
 import "./Squash.css"
 
@@ -348,7 +348,9 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                             <datalist id="squash-venues">
                                 {venueOptions.map((v) => (
                                     <option key={v.id} value={v.name}>
-                                        {[v.address, v.is_active ? null : "no longer used"].filter(Boolean).join(" · ")}
+                                        {[venueDetail(v), v.is_active ? null : "no longer used"]
+                                            .filter(Boolean)
+                                            .join(" · ")}
                                     </option>
                                 ))}
                             </datalist>
