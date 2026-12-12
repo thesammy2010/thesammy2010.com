@@ -249,10 +249,11 @@ export function typicalRallySeconds(rallies: { created_at?: string }[]): number 
 export const RATING_SETTLED_AFTER = 20
 
 // "Rated after 10 games · 3 to go", for a rating that hasn't settled, from
-// how many games have been rated; null with none, or once it's settled
-export function ratingToGo(gamesRated: number): string | null {
-    if (gamesRated <= 0 || gamesRated >= RATING_SETTLED_AFTER) return null
-    return `Rated after ${RATING_SETTLED_AFTER} games · ${RATING_SETTLED_AFTER - gamesRated} to go`
+// how many games have been rated; null with none, or once it's settled.
+// settledAfter is the API's (useRatingSettledAfter), else the website's own
+export function ratingToGo(gamesRated: number, settledAfter: number = RATING_SETTLED_AFTER): string | null {
+    if (gamesRated <= 0 || gamesRated >= settledAfter) return null
+    return `Rated after ${settledAfter} games · ${settledAfter - gamesRated} to go`
 }
 
 export function formatDuration(seconds: number): string {

@@ -21,6 +21,7 @@ import ColourPreference from "../../components/squash/ColourPreference"
 import ServePreference from "../../components/squash/ServePreference"
 import Sparkline from "../../components/squash/Sparkline"
 import SquashPage from "../../components/squash/SquashPage"
+import { useRatingSettledAfter } from "../../components/squash/config"
 import { ratingToGo, signed, winRate } from "../../components/squash/format"
 import { changedSince, latestChange, soonestFirst } from "../../components/squash/home"
 import { formFor } from "../../components/squash/stats"
@@ -82,12 +83,13 @@ function Change({ rating }: { rating: Rating }) {
 // The caller's Elo: overall, where every match counts, as the headline with
 // its recent path, and singles and doubles beside it.
 function Ratings({ ratings, trend, me }: { ratings: HomeData["ratings"]; trend: number[]; me: Player }) {
+    const settledAfter = useRatingSettledAfter()
     const mine = (ladder: Ladder) => ratings[ladder].find((r) => r.player_id === me.id)
     const overall = mine("overall")
     if (!overall) {
         // A rating from too few games isn't shown; the trend has one more
         // point than games rated
-        const toGo = ratingToGo(Math.max(0, trend.length - 1))
+        const toGo = ratingToGo(Math.max(0, trend.length - 1), settledAfter)
         return (
             <p className="squash-muted">
                 Not on the ladder yet. {toGo ? `${toGo}.` : "Finish a match to get a rating."}

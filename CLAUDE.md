@@ -51,6 +51,10 @@ squash group's pages under `/squash`. All of them talk to
 - `components/squash/api.ts` has the types that mirror the API's
   `src/schemas/squash`, and every squash request. Keep it in step with the
   API and with How2Squash's `SharedSquash/SquashModels.swift`.
+- `components/squash/config.ts` is the API's `GET /squash/config` (API ADR
+  0017), read once a page load and kept in localStorage. Numbers a rule
+  depends on come from its hooks, with the website's own as the fallback,
+  as `useRatingSettledAfter` does for `RATING_SETTLED_AFTER`.
 - Limits (`/squash/limits`, `pages/squash/Limits.tsx`, in the nav for admins only) lists each signed-in player's
   daily limits on games and guests and how much of them they've used, to
   raise them for someone who's asked support. Players never see their

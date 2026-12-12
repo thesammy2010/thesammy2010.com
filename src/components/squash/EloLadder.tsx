@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 import { MatchFormat, Player, Rating, squashApi } from "./api"
-import { RATING_SETTLED_AFTER, signed } from "./format"
+import { useRatingSettledAfter } from "./config"
+import { signed } from "./format"
 
 // Which ladder: every match together, or one format alone
 export type Ladder = "overall" | MatchFormat
@@ -28,6 +29,7 @@ interface Props {
 // Former players are left off unless asked for. Any ladder but the one
 // already loaded is fetched when it's picked.
 export default function EloLadder({ ratings: current, format, players, me }: Props) {
+    const settledAfter = useRatingSettledAfter()
     const inactive = new Set(players.filter((p) => !p.is_active).map((p) => p.id))
     const [ladder, setLadder] = useState<Ladder>(format)
     const [former, setFormer] = useState(false)
@@ -82,7 +84,7 @@ export default function EloLadder({ ratings: current, format, players, me }: Pro
                     ? "Every match counts, singles and doubles together. "
                     : `${ladder === "singles" ? "Singles" : "Doubles"} matches alone. `}
                 Everyone starts on 1000. A win moves you up and a loss down, further against someone rated higher. A
-                rating shows once it's from {RATING_SETTLED_AFTER} games.
+                rating shows once it's from {settledAfter} games.
             </p>
             {inactive.size > 0 && (
                 <label className="squash-checkbox">

@@ -717,7 +717,16 @@ export interface MatchFilters {
     before?: string
 }
 
+// Switches and rules' numbers from GET /squash/config (the API's ADR 0017).
+// Every field is optional: an API from before it sent one leaves it out, and
+// the website keeps its own.
+export interface SquashConfig {
+    // How many rated games a rating is provisional for
+    rating_settled_after?: number
+}
+
 export const squashApi = {
+    config: () => request<SquashConfig>("GET", "/config", "Failed to load the squash config"),
     // The caller's latest request to join, or null if they've none
     myAccessRequest: () =>
         request<AccessRequest>("GET", "/access-requests/me", "Failed to load your request").catch((error) => {
