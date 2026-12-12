@@ -11,6 +11,7 @@ import ExerciseBests from "../../components/go_heavier/ExerciseBests"
 import { dedupeById } from "../../components/go_heavier/pagination"
 import "../../components/go_heavier/Stats.css"
 import ZoomableImage from "../../components/go_heavier/ZoomableImage"
+import { isUploaded, pictureSrc } from "../../pictures"
 import "./ExerciseDetail.css"
 import "../go_heavier/Exercises.css"
 import "../../components/go_heavier/ExerciseForm.css"
@@ -24,8 +25,16 @@ interface ExerciseData {
     bipedal: boolean
     free_weights: boolean
     image_url: string
+    motion_image_url?: string | null
     created_at: string
     updated_at: string
+}
+
+// The editable links to the two pictures. One uploaded to the API isn't a
+// link to edit, so it's left blank, which the save leaves as it is.
+function linkFields(exercise: ExerciseData): { image_url: string; motion_image_url: string } {
+    const link = (url: string | null | undefined) => (url && !isUploaded(url) ? url : "")
+    return { image_url: link(exercise.image_url), motion_image_url: link(exercise.motion_image_url) }
 }
 
 // Guard on the page walk so a misbehaving endpoint can't loop forever.
@@ -91,6 +100,7 @@ interface State {
         bipedal: boolean
         free_weights: boolean
         image_url: string
+        motion_image_url: string
     }
     formLoading: boolean
     formError: string | null
@@ -123,7 +133,8 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                 specific_muscle: "",
                 bipedal: false,
                 free_weights: false,
-                image_url: ""
+                image_url: "",
+                motion_image_url: ""
             },
             formLoading: false,
             formError: null
@@ -224,7 +235,7 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                     specific_muscle: result.specific_muscle || "",
                     bipedal: result.bipedal,
                     free_weights: result.free_weights,
-                    image_url: result.image_url || ""
+                    ...linkFields(result)
                 }
             })
         } catch (error) {
@@ -296,7 +307,7 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                 specific_muscle: this.state.exercise.specific_muscle || "",
                 bipedal: this.state.exercise.bipedal,
                 free_weights: this.state.exercise.free_weights,
-                image_url: this.state.exercise.image_url || ""
+                ...linkFields(this.state.exercise)
             },
             formError: null
         })
@@ -535,13 +546,23 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                                         />
                                     </label>
                                     <label>
-                                        Image URL:
+                                        Equipment picture URL:
                                         <input
                                             type="url"
                                             name="image_url"
                                             value={this.state.formData.image_url}
                                             onChange={this.handleChange}
-                                            placeholder="https://..."
+                                            placeholder={isUploaded(this.state.exercise?.image_url) ? "Uploaded picture kept" : "https://..."}
+                                        />
+                                    </label>
+                                    <label>
+                                        Movement picture URL:
+                                        <input
+                                            type="url"
+                                            name="motion_image_url"
+                                            value={this.state.formData.motion_image_url}
+                                            onChange={this.handleChange}
+                                            placeholder={isUploaded(this.state.exercise?.motion_image_url) ? "Uploaded picture kept" : "https://..."}
                                         />
                                     </label>
                                     <label className="checkbox-label">
@@ -634,9 +655,26 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                             </div>
 
                             <div className="exercise-detail-main">
-                                {this.state.exercise.image_url && (
+                                {(this.state.exercise.image_url || this.state.exercise.motion_image_url) && (
                                     <div className="exercise-detail-image">
-                                        <ZoomableImage src={this.state.exercise.image_url} alt={this.state.exercise.name} />
+                                        {pictureSrc(this.state.exercise.image_url) && (
+                                            <figure>
+                                                <ZoomableImage
+                                                    src={pictureSrc(this.state.exercise.image_url)!}
+                                                    alt={`${this.state.exercise.name}: the equipment`}
+                                                />
+                                                <figcaption>Equipment</figcaption>
+                                            </figure>
+                                        )}
+                                        {pictureSrc(this.state.exercise.motion_image_url) && (
+                                            <figure>
+                                                <ZoomableImage
+                                                    src={pictureSrc(this.state.exercise.motion_image_url)!}
+                                                    alt={`${this.state.exercise.name}: the movement`}
+                                                />
+                                                <figcaption>Movement</figcaption>
+                                            </figure>
+                                        )}
                                     </div>
                                 )}
                                 

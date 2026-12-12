@@ -3,6 +3,7 @@ import "./Exercise.css"
 import "./ExerciseForm.css"
 import { useNavigate } from "react-router-dom"
 import ZoomableImage from "./ZoomableImage"
+import { pictureSrc } from "../../pictures"
 
 interface Props {
     id: string
@@ -13,6 +14,7 @@ interface Props {
     bipedal: boolean
     free_weights: boolean
     image_url: string
+    motion_image_url?: string | null
     created_at: string
     updated_at: string
     navigate: any
@@ -41,9 +43,17 @@ export class Exercise extends React.Component<Props, State> {
 
         return (
             <div className="exercise-container" onClick={this.handleCardClick}>
-                {this.props.image_url && (
+                {(this.props.image_url || this.props.motion_image_url) && (
                     <div className="exercise-image">
-                        <ZoomableImage src={this.props.image_url} alt={this.props.name} />
+                        {pictureSrc(this.props.image_url) && (
+                            <ZoomableImage src={pictureSrc(this.props.image_url)!} alt={`${this.props.name}: the equipment`} />
+                        )}
+                        {pictureSrc(this.props.motion_image_url) && (
+                            <ZoomableImage
+                                src={pictureSrc(this.props.motion_image_url)!}
+                                alt={`${this.props.name}: the movement`}
+                            />
+                        )}
                     </div>
                 )}
                 <div className="exercise-main-content">

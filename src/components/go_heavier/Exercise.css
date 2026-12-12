@@ -29,10 +29,12 @@
     justify-content: center;
 }
 
+/* The equipment and the movement side by side, each shown whole */
 .exercise-image img {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     transition: transform 0.3s ease;
 }
 
