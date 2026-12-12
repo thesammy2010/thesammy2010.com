@@ -2,6 +2,7 @@ import React from "react"
 import "./Exercise.css"
 import "./ExerciseForm.css"
 import { useNavigate } from "react-router-dom"
+import ZoomableImage from "./ZoomableImage"
 
 interface Props {
     id: string
@@ -42,7 +43,7 @@ export class Exercise extends React.Component<Props, State> {
             <div className="exercise-container" onClick={this.handleCardClick}>
                 {this.props.image_url && (
                     <div className="exercise-image">
-                        <img src={this.props.image_url} alt={this.props.name} />
+                        <ZoomableImage src={this.props.image_url} alt={this.props.name} />
                     </div>
                 )}
                 <div className="exercise-main-content">
@@ -60,7 +61,7 @@ export class Exercise extends React.Component<Props, State> {
                             <span className="tag tag-specific">🎯 {this.props.specific_muscle}</span>
                         )}
                         {this.props.bipedal && (
-                            <span className="tag tag-bipedal">🦵 Unilateral</span>
+                            <span className="tag tag-bipedal">🦵 Both sides at once</span>
                         )}
                         {this.props.free_weights && (
                             <span className="tag tag-free">🏋️ Free Weights</span>

@@ -152,7 +152,7 @@ export default class ExerciseForm extends React.Component<ExerciseFormProps, Exe
                                 checked={formData.bipedal}
                                 onChange={this.handleChange}
                             />
-                            <span>Unilateral (One side at a time)</span>
+                            <span>Both sides at once (both arms or legs together, like a squat)</span>
                         </label>
                         <label className="checkbox-label">
                             <input

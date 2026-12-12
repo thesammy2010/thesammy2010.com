@@ -49,6 +49,8 @@ import {
     HeartRateReading
 } from "../../components/go_heavier/health"
 import { fetchSets, WorkoutSet } from "../../components/go_heavier/sets"
+import { fetchAllSessions, SessionSummary } from "../../components/go_heavier/sessions"
+import HeartCompareCard from "../../components/go_heavier/HeartCompareCard"
 
 interface Exercise {
     id: string
@@ -66,6 +68,9 @@ interface Loaded {
     resting: number | null
     // The last recorded session of each exercise, by exercise.
     previous: Map<string, { date: number; workout: HealthWorkout; readings: HeartRateReading[]; sets: WorkoutSet[] }>
+    // Every set and session, to compare with any earlier workout.
+    allSets: WorkoutSet[]
+    sessions: SessionSummary[]
 }
 
 async function getJson<T>(path: string, fallback: string): Promise<T> {
@@ -77,12 +82,13 @@ async function getJson<T>(path: string, fallback: string): Promise<T> {
 }
 
 async function load(sessionId: string): Promise<Loaded> {
-    const [session, all, workouts, exercises, days] = await Promise.all([
+    const [session, all, workouts, exercises, days, sessions] = await Promise.all([
         getJson<{ workout_time: string }>(`/sessions/${sessionId}`, "Failed to load the session"),
         fetchSets(),
         fetchHealthWorkouts(),
         getJson<Exercise[]>("/exercises", "Failed to load exercises"),
-        fetchHealthDays().catch(() => [])
+        fetchHealthDays().catch(() => []),
+        fetchAllSessions().catch(() => [] as SessionSummary[])
     ])
     const sets = all.filter((s) => s.session_id === sessionId)
     const names = Object.fromEntries(exercises.map((e) => [e.id, e.name]))
@@ -130,7 +136,9 @@ async function load(sessionId: string): Promise<Loaded> {
         best: bestOneRepMax(all),
         healthWorkouts: workouts,
         resting: days.find((d) => d.date === dayKey(new Date(session.workout_time)))?.resting_heart_rate ?? null,
-        previous
+        previous,
+        allSets: all,
+        sessions
     }
 }
 
@@ -973,6 +981,14 @@ export default function SessionEffort() {
                             <SummaryCard effort={effort} maxMeasured={max.measured} />
                             <ZonesCard effort={effort} />
                             <TimelineCard effort={effort} readings={loaded.readings} />
+                            <HeartCompareCard
+                                workout={loaded.workout}
+                                readings={loaded.readings}
+                                maxHeartRate={max.bpm}
+                                healthWorkouts={loaded.healthWorkouts}
+                                sessions={loaded.sessions}
+                                allSets={loaded.allSets}
+                            />
                             <WorkRestCard effort={effort} />
                             <ClimbCard effort={effort} />
                             <AgainstLastTimeCard comparisons={compareWithPrevious(effort, previous)} />

@@ -10,7 +10,11 @@ import { SetRow, emptyRow, validateRow } from "../../components/go_heavier/logWo
 import LogWorkoutWizard from "../../components/go_heavier/LogWorkoutWizard"
 import { SessionHealthCards } from "../../components/go_heavier/HealthViews"
 import { formatClockDuration } from "../../components/go_heavier/health"
-import { setDuration } from "../../components/go_heavier/sets"
+import { fetchSets as fetchEverySet, setDuration } from "../../components/go_heavier/sets"
+import { fetchAllSessions, SessionSummary } from "../../components/go_heavier/sessions"
+import { averageRestBySession, describeRecord, recordsInSession } from "../../components/go_heavier/progress"
+import { formatSetWeight } from "../../components/go_heavier/format"
+import "../../components/go_heavier/Progress.css"
 import "../GoHeavier.css"
 import "../../components/go_heavier/Stats.css"
 import "./Sessions.css"
@@ -86,6 +90,9 @@ interface State {
     // The exercise queued for wholesale deletion, pending confirmation.
     deleting: { exerciseId: string; name: string; sets: WorkoutSet[] } | null
     deletingAll: boolean
+    // Every set and session, to tell which of this session's sets were
+    // records. Null until loaded, or if it couldn't be.
+    history: { sets: WorkoutSet[]; sessions: SessionSummary[] } | null
 }
 
 class SessionDetailClass extends React.Component<Props, State> {
@@ -108,13 +115,15 @@ class SessionDetailClass extends React.Component<Props, State> {
             editError: null,
             showAddSets: false,
             deleting: null,
-            deletingAll: false
+            deletingAll: false,
+            history: null
         }
     }
 
     componentDidMount() {
         this.fetchSession()
         this.fetchSets()
+        this.fetchHistory()
         this.unsubscribeAccess = subscribeAccess(() => this.forceUpdate())
     }
 
@@ -149,6 +158,16 @@ class SessionDetailClass extends React.Component<Props, State> {
         } catch (error) {
             console.error("Error fetching sets:", error)
             this.setState({ setsError: (error as Error).message, setsLoading: false })
+        }
+    }
+
+    // Nice to have: the page works without it, just with no records marked.
+    fetchHistory = async () => {
+        try {
+            const [sets, sessions] = await Promise.all([fetchEverySet(), fetchAllSessions()])
+            this.setState({ history: { sets, sessions } })
+        } catch (error) {
+            console.error("Error loading history for records:", error)
         }
     }
 
@@ -319,6 +338,12 @@ class SessionDetailClass extends React.Component<Props, State> {
     render(): React.ReactNode {
         const session = this.state.session
         const grouped = this.groupSetsByExercise()
+        const { history, sets: sessionSets } = this.state
+        const records =
+            session && history && sessionSets
+                ? recordsInSession(sessionSets, Date.parse(session.workout_time), history.sets, history.sessions)
+                : new Map()
+        const averageRest = sessionSets ? averageRestBySession(sessionSets).get(this.props.id) : undefined
 
         return (
             <div className="center-container-grid">
@@ -369,6 +394,11 @@ class SessionDetailClass extends React.Component<Props, State> {
 
                             <div className="detail-section stats-section">
                                 <h3>📊 Session Totals</h3>
+                                {records.size > 0 && (
+                                    <p className="health-muted">
+                                        🏆 {records.size === 1 ? "1 personal record" : `${records.size} personal records`} in this session
+                                    </p>
+                                )}
                                 <div className="stats-grid">
                                     <div className="stat-tile">
                                         <div className="stat-tile-value">{session.exercises}</div>
@@ -390,6 +420,12 @@ class SessionDetailClass extends React.Component<Props, State> {
                                         <div className="stat-tile-value">{formatWeight(session.heaviest_weight_kg)}</div>
                                         <div className="stat-tile-label">Heaviest</div>
                                     </div>
+                                    {averageRest !== undefined && (
+                                        <div className="stat-tile">
+                                            <div className="stat-tile-value">{formatClockDuration(averageRest)}</div>
+                                            <div className="stat-tile-label">Avg rest</div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
@@ -665,7 +701,19 @@ class SessionDetailClass extends React.Component<Props, State> {
                                                             (set.supplementary_weight_kg || 0)
                                                         return (
                                                             <tr key={set.id}>
-                                                                <td>{set.index}</td>
+                                                                <td>
+                                                                    {set.index}
+                                                                    {records.has(set.id) && (
+                                                                        <span
+                                                                            className="pr-badge"
+                                                                            title={(({ title, detail }) => `${title}, ${detail}`)(
+                                                                                describeRecord(records.get(set.id)!, formatSetWeight)
+                                                                            )}
+                                                                        >
+                                                                            PR
+                                                                        </span>
+                                                                    )}
+                                                                </td>
                                                                 <td>{set.repetitions}</td>
                                                                 <td>{set.weight_kg.toFixed(1)}</td>
                                                                 <td>{set.bar_weight_kg ? set.bar_weight_kg.toFixed(1) : "-"}</td>

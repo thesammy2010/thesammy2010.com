@@ -214,9 +214,10 @@ export default class Exercises extends React.Component<{}, State> {
                 if (!hasMatch) return false
             }
 
-            // Type filter (unilateral/bilateral)
+            // Type filter (unilateral/bilateral). Bipedal means both sides of
+            // the body at once (the API's ExerciseRequest), so bilateral.
             if (this.state.filters.types.length > 0) {
-                const isUnilateral = exercise.bipedal === true
+                const isUnilateral = exercise.bipedal !== true
                 const hasMatch = this.state.filters.types.some(type => 
                     (type === 'unilateral' && isUnilateral) || (type === 'bilateral' && !isUnilateral)
                 )
