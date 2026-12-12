@@ -8,6 +8,7 @@ import { fetchAllSessions } from "../components/go_heavier/sessions"
 import { formatCount, formatTonnes } from "../components/go_heavier/format"
 import GoHeavierNavBar from "../components/go_heavier/NavBar"
 import LogWorkoutWizard from "../components/go_heavier/LogWorkoutWizard"
+import TrainingInsights from "../components/go_heavier/TrainingInsights"
 import WeekCard from "../components/go_heavier/WeekCard"
 import SignInPrompt from "../components/SignInPrompt"
 import "./GoHeavier.css"
@@ -215,6 +216,7 @@ export class GoHeavier extends React.Component<Props, State> {
                             )}
 
                             <WeekCard />
+                            <TrainingInsights />
 
                             <div className="stats-overview">
                                 <Link to="/go-heavier/locations" className="stat-card">

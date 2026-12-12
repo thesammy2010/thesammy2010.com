@@ -162,6 +162,15 @@ squash group's pages under `/squash`. All of them talk to
   set by hand is kept in localStorage (`effort.maxHeartRate`).
 - Charts are drawn with `Plot.tsx`; Health colours are the `--health-*`
   tokens in `theme.css`.
+- `progress.ts` mirrors the app's `TrainingHistory.swift`,
+  `WorkoutSuggestion.swift` and `HeartRateCompareCard.swift`; change them
+  together. From it: the dashboard's Suggested next and Recent records
+  (`TrainingInsights`), a session's PR marks and average rest, last time's
+  sets and would-be records in the logging form, and the effort page's
+  Compare heart rate (`HeartCompareCard`). Each loads every set in the
+  background and leaves itself out if that fails.
+- An exercise's `bipedal` means both sides of the body at once (the API's
+  `ExerciseRequest`), shown as bilateral.
 
 ## Conventions
 

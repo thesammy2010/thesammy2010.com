@@ -10,6 +10,7 @@ import { SessionSummary, fetchAllSessions, indexSessions } from "../../component
 import ExerciseBests from "../../components/go_heavier/ExerciseBests"
 import { dedupeById } from "../../components/go_heavier/pagination"
 import "../../components/go_heavier/Stats.css"
+import ZoomableImage from "../../components/go_heavier/ZoomableImage"
 import "./ExerciseDetail.css"
 import "../go_heavier/Exercises.css"
 import "../../components/go_heavier/ExerciseForm.css"
@@ -550,7 +551,7 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                                             checked={this.state.formData.bipedal}
                                             onChange={this.handleChange}
                                         />
-                                        <span>Unilateral (One side at a time)</span>
+                                        <span>Both sides at once (both arms or legs together, like a squat)</span>
                                     </label>
                                     <label className="checkbox-label">
                                         <input
@@ -635,7 +636,7 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                             <div className="exercise-detail-main">
                                 {this.state.exercise.image_url && (
                                     <div className="exercise-detail-image">
-                                        <img src={this.state.exercise.image_url} alt={this.state.exercise.name} />
+                                        <ZoomableImage src={this.state.exercise.image_url} alt={this.state.exercise.name} />
                                     </div>
                                 )}
                                 
@@ -658,7 +659,7 @@ class ExerciseDetailClass extends React.Component<{ id: string; navigate: any },
                                         <div className="info-row">
                                             <span className="info-label">Type:</span>
                                             <span className="info-value">
-                                                {this.state.exercise.bipedal ? "Unilateral" : "Bilateral"}
+                                                {this.state.exercise.bipedal ? "Bilateral (both sides at once)" : "Unilateral (one side at a time)"}
                                             </span>
                                         </div>
                                         <div className="info-row">

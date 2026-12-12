@@ -15,7 +15,12 @@ import {
     toInstant,
     validateRows
 } from "./logWorkout"
+import { formatSetWeight } from "./format"
+import { addToBests, beaten, describeRecord, LastTime, lastTimeByExercise, LiftBests, liftBests } from "./progress"
+import { fetchAllSessions } from "./sessions"
+import { fetchSets } from "./sets"
 import "./LocationForm.css"
+import "./Progress.css"
 import "./LogWorkoutWizard.css"
 
 interface Props {
@@ -36,6 +41,9 @@ interface State {
     rows: SetRow[]
     // Sets the session already holds, per exercise, so numbering continues.
     alreadyLogged: Record<string, number>
+    // Each exercise's sets last time and its bests, to show beside the sets
+    // being typed. Null until loaded, or if they couldn't be.
+    history: { last: Map<string, LastTime>; bests: Map<string, LiftBests> } | null
     loading: boolean
     error: string | null
 }
@@ -59,6 +67,7 @@ export default class LogWorkoutWizard extends React.Component<Props, State> {
             sessionLabel: existing ? existing.label : "",
             rows: existing ? [emptyRow("row-1")] : [],
             alreadyLogged: {},
+            history: null,
             loading: false,
             error: null
         }
@@ -66,6 +75,7 @@ export default class LogWorkoutWizard extends React.Component<Props, State> {
 
     componentDidMount() {
         this.fetchOptions()
+        this.fetchHistory()
 
         if (this.props.session) {
             this.fetchExistingSets(this.props.session.id)
@@ -86,6 +96,58 @@ export default class LogWorkoutWizard extends React.Component<Props, State> {
             console.error("Error loading existing sets:", error)
             this.setState({ error: (error as Error).message })
         }
+    }
+
+    // Nice to have: logging works without it.
+    fetchHistory = async () => {
+        try {
+            const [sets, sessions] = await Promise.all([fetchSets(), fetchAllSessions()])
+            this.setState({ history: { last: lastTimeByExercise(sets, sessions), bests: liftBests(sets) } })
+        } catch (error) {
+            console.error("Error loading history:", error)
+        }
+    }
+
+    // What was done last time with this row's exercise, and the record its
+    // values would set, against the bests and the rows above it.
+    rowHistory(position: number): React.ReactNode {
+        const row = this.state.rows[position]
+        const history = this.state.history
+        if (!history || !row.exerciseId) {
+            return null
+        }
+        const last = history.last.get(row.exerciseId)
+        let bests = history.bests.get(row.exerciseId)
+        this.state.rows.slice(0, position).forEach((earlier) => {
+            const reps = Number(earlier.repetitions)
+            const weight = Number(earlier.weightKg)
+            if (bests && earlier.exerciseId === row.exerciseId && reps > 0 && Number.isFinite(weight)) {
+                bests = addToBests(bests, weight, reps)
+            }
+        })
+        const reps = Number(row.repetitions)
+        const weight = Number(row.weightKg)
+        const record = row.weightKg.trim() && reps > 0 ? beaten(bests, weight, reps) : null
+        if (!last && !record) {
+            return null
+        }
+        const described = record ? describeRecord(record, formatSetWeight) : null
+        return (
+            <p className="set-row-history">
+                {last && (
+                    <>
+                        Last time,{" "}
+                        {new Date(last.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}:{" "}
+                        {last.sets.map((s) => `${s.repetitions}×${s.weight_kg}`).join("  ")}
+                    </>
+                )}
+                {described && (
+                    <span className="pr-hint">
+                        {last ? " · " : ""}🏆 {described.title}, {described.detail}
+                    </span>
+                )}
+            </p>
+        )
     }
 
     makeKey = (): string => {
@@ -373,6 +435,8 @@ export default class LogWorkoutWizard extends React.Component<Props, State> {
                                         }
                                     />
                                 </label>
+
+                                {this.rowHistory(position)}
 
                                 <label className="set-field set-field-notes">
                                     <span>Notes</span>
