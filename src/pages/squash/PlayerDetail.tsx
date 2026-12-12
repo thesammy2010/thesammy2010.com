@@ -25,7 +25,8 @@ import BlockPlayer from "../../components/squash/BlockPlayer"
 import GuestTools from "../../components/squash/GuestTools"
 import { useCanAccess } from "../../roles"
 import SquashPage from "../../components/squash/SquashPage"
-import { RATING_SETTLED_AFTER, ratingToGo, winRate } from "../../components/squash/format"
+import { useRatingSettledAfter } from "../../components/squash/config"
+import { ratingToGo, winRate } from "../../components/squash/format"
 import MatchRecord from "../../components/squash/MatchRecord"
 import { useSimpleView } from "../../components/squash/simple"
 import StatRings, { recordFigures } from "../../components/squash/StatRings"
@@ -65,6 +66,7 @@ function useFormat(): [MatchFormat | undefined, (format: MatchFormat | "") => vo
 // The rating chart and point-by-point figures, for all matches or one
 // format, loaded apart from the rest so switching format is quick.
 function RatingAndInsights({ id, meId }: { id: string; meId: string | null }) {
+    const settledAfter = useRatingSettledAfter()
     const [format, setFormat] = useFormat()
     const simple = useSimpleView()
     const { state, refreshing } = useSquashLoad<RatingData>(async () => {
@@ -102,11 +104,11 @@ function RatingAndInsights({ id, meId }: { id: string; meId: string | null }) {
             {state.status === "error" && <p className="error-message">{state.message}</p>}
             {state.status === "ready" && (
                 <>
-                    {state.data.history.length >= RATING_SETTLED_AFTER ? (
+                    {state.data.history.length >= settledAfter ? (
                         <RatingChart history={state.data.history} />
                     ) : state.data.history.length > 0 ? (
                         // Too few games for the rating to be shown yet
-                        <p className="squash-muted">{ratingToGo(state.data.history.length)}.</p>
+                        <p className="squash-muted">{ratingToGo(state.data.history.length, settledAfter)}.</p>
                     ) : (
                         <p className="squash-muted">No completed {format ?? ""} matches to rate yet.</p>
                     )}

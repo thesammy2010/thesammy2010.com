@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 import { PartnershipRating, Player, squashApi } from "./api"
-import { RATING_SETTLED_AFTER, signed } from "./format"
+import { useRatingSettledAfter } from "./config"
+import { signed } from "./format"
 
 const MEDALS = ["🥇", "🥈", "🥉"]
 
@@ -15,6 +16,7 @@ interface Props {
 // they've played together, apart from their own ratings. Pairs still
 // settling are listed too, marked provisional, so every pairing played shows.
 export default function PartnershipLadder({ players, me }: Props) {
+    const settledAfter = useRatingSettledAfter()
     const inactive = new Set(players.filter((p) => !p.is_active).map((p) => p.id))
     const [former, setFormer] = useState(false)
     const [ratings, setRatings] = useState<PartnershipRating[] | null>(null)
@@ -40,7 +42,7 @@ export default function PartnershipLadder({ players, me }: Props) {
             </div>
             <p className="squash-muted">
                 Each pair rated as one, from 1000, on the doubles games they've played together. A pair's settled once
-                they've played {RATING_SETTLED_AFTER} games together.
+                they've played {settledAfter} games together.
             </p>
             {inactive.size > 0 && (
                 <label className="squash-checkbox">
