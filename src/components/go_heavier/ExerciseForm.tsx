@@ -17,6 +17,7 @@ interface ExerciseFormState {
         bipedal: boolean
         free_weights: boolean
         image_url: string
+        motion_image_url: string
     }
     loading: boolean
     error: string | null
@@ -33,7 +34,8 @@ export default class ExerciseForm extends React.Component<ExerciseFormProps, Exe
                 specific_muscle: "",
                 bipedal: false,
                 free_weights: false,
-                image_url: ""
+                image_url: "",
+                motion_image_url: ""
             },
             loading: false,
             error: null
@@ -136,11 +138,21 @@ export default class ExerciseForm extends React.Component<ExerciseFormProps, Exe
                             />
                         </label>
                         <label>
-                            Image URL:
+                            Equipment picture URL:
                             <input
                                 type="url"
                                 name="image_url"
                                 value={formData.image_url}
+                                onChange={this.handleChange}
+                                placeholder="https://..."
+                            />
+                        </label>
+                        <label>
+                            Movement picture URL:
+                            <input
+                                type="url"
+                                name="motion_image_url"
+                                value={formData.motion_image_url}
                                 onChange={this.handleChange}
                                 placeholder="https://..."
                             />

@@ -1,7 +1,9 @@
 import { useState } from "react"
 
-import { API_URL } from "../../configs"
+import { pictureSrc } from "../../pictures"
 import type { Player } from "./api"
+
+export { pictureSrc }
 
 // The colours initials go on, as the app has them: each player the next in
 // the order they joined, so no two share one until there are more players
@@ -32,15 +34,6 @@ export function avatarColor(id: string, players: Player[] = []): string {
         hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
     }
     return COLORS[(hash >>> 0) % COLORS.length]
-}
-
-// A picture's address: one uploaded is a path on the API, a Google one is
-// already in full.
-export function pictureSrc(picture: string | null | undefined): string | null {
-    if (!picture) {
-        return null
-    }
-    return /^https?:\/\//.test(picture) ? picture : `${API_URL}${picture}`
 }
 
 export function initials(name: string, letters = 2): string {
