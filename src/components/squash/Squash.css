@@ -3076,3 +3076,43 @@ select.squash-pill,
     gap: 4px 16px;
     margin: -4px 0 8px;
 }
+
+/* Home's figures from the API: the last 30 days against all time */
+.squash-figure-table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.squash-figure-table th {
+    color: #718096;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px;
+}
+
+.squash-figure-table tbody th {
+    text-align: left;
+    white-space: nowrap;
+}
+
+.squash-figure-table td {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 4px;
+}
+
+/* A figure's tone, over the tiles' gradient */
+.stat-tile-value.squash-tone-win {
+    background: none;
+    -webkit-text-fill-color: var(--theme-fg-2f855a);
+    color: var(--theme-fg-2f855a);
+}
+
+.stat-tile-value.squash-tone-loss {
+    background: none;
+    -webkit-text-fill-color: var(--theme-fg-c53030);
+    color: var(--theme-fg-c53030);
+}
