@@ -1846,6 +1846,13 @@ select.squash-pill,
     border: 2px solid #718096;
 }
 
+/* Cancelled: a grey cross, told apart from the dots by its shape */
+.squash-calendar-mark.mark-cancelled {
+    background:
+        linear-gradient(45deg, transparent 42%, #718096 42%, #718096 58%, transparent 58%),
+        linear-gradient(-45deg, transparent 42%, #718096 42%, #718096 58%, transparent 58%);
+}
+
 .squash-calendar-key {
     margin-top: 8px;
     font-size: 0.8125rem;

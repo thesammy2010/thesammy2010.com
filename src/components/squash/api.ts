@@ -161,6 +161,10 @@ export interface Match extends MatchInput {
     // The rotation that made it (three or more taking turns, the API making
     // each match as the last ends). Missing from an API from before
     rotation_id?: string | null
+    // A rotation's match cancelled before a point (skipped, moved on from,
+    // or a replay given way): never played, so left out of lists of matches
+    // (the API's ADR 0021); its rotation's page has it
+    passed_over?: boolean
     // Who serves first, from the racket the API spins as the match is
     // arranged. Null for a match arranged before then, or when hidden
     first_serving_side?: Side | null
@@ -871,8 +875,11 @@ export const squashApi = {
     updateVenue: (id: string, body: VenueInput) =>
         request<Venue>("PUT", `/venues/${id}`, "Failed to save the venue", { body }),
 
+    // Leaving out a rotation's passed over, never played (the API's ADR 0021)
     matches: (filters: MatchFilters, page: number) =>
-        request<Match[]>("GET", "/matches", "Failed to load matches", { query: { ...filters, page } }),
+        request<Match[]>("GET", "/matches", "Failed to load matches", { query: { ...filters, page } }).then((found) =>
+            found.filter((m) => !m.passed_over)
+        ),
     match: (id: string) => request<Match>("GET", `/matches/${id}`, "Failed to load the match"),
     // null while the match is still at `since`: the API answers 204, which
     // keeps polling every couple of seconds cheap.

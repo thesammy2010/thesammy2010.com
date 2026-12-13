@@ -18,7 +18,8 @@ const MARK_LABELS: Record<CalendarMark, string> = {
     D: "drawn",
     live: "being played",
     upcoming: "to come",
-    played: "played"
+    played: "played",
+    cancelled: "cancelled"
 }
 
 // A month of matches: a mark on each day one was played or is arranged,
