@@ -28,11 +28,15 @@ export function dayKey(date: Date): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-/** Matches by the day they're played on, leaving out cancelled ones and any without a time. */
+/**
+ * Matches by the day they're played on, leaving out any without a time and a
+ * rotation's passed over. A match someone cancelled stays, marked so, as
+ * cancelling isn't deleting (the API's ADR 0021).
+ */
 export function byDay(matches: Match[]): Map<string, Match[]> {
     const days = new Map<string, Match[]>()
     matches
-        .filter((m) => m.played_at !== null && m.status !== "cancelled")
+        .filter((m) => m.played_at !== null && !m.passed_over)
         .forEach((m) => {
             const key = dayKey(new Date(m.played_at as string))
             days.set(key, [...(days.get(key) ?? []), m])
@@ -40,7 +44,7 @@ export function byDay(matches: Match[]): Map<string, Match[]> {
     return days
 }
 
-export type CalendarMark = Result | "live" | "upcoming" | "played"
+export type CalendarMark = Result | "live" | "upcoming" | "played" | "cancelled"
 
 /**
  * How a match shows on the calendar: the player's result once it's over,
@@ -53,6 +57,9 @@ export function calendarMark(match: Match, playerId: string | null): CalendarMar
     }
     if (match.status === "scheduled") {
         return "upcoming"
+    }
+    if (match.status === "cancelled") {
+        return "cancelled"
     }
     return (playerId && resultFor(match, playerId)) || "played"
 }

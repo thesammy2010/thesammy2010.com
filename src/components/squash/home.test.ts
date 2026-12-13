@@ -44,14 +44,15 @@ describe("monthWeeks", () => {
 })
 
 describe("byDay", () => {
-    it("groups by the day played, leaving out cancelled and undated matches", () => {
+    it("groups by the day played, keeping a match someone cancelled but not a passed over or undated one", () => {
         const days = byDay([
             match({ id: "1", played_at: "2026-11-03T18:00:00" }),
             match({ id: "2", played_at: "2026-11-03T19:30:00" }),
             match({ id: "3", played_at: "2026-11-04T18:00:00", status: "cancelled" }),
+            match({ id: "5", played_at: "2026-11-05T18:00:00", status: "cancelled", passed_over: true }),
             match({ id: "4" })
         ])
-        expect(Array.from(days.keys())).toEqual(["2026-11-03"])
+        expect(Array.from(days.keys())).toEqual(["2026-11-03", "2026-11-04"])
         expect(days.get("2026-11-03")?.map((m) => m.id)).toEqual(["1", "2"])
     })
 })
@@ -63,6 +64,7 @@ describe("calendarMark", () => {
         expect(calendarMark(match({}), null)).toBe("played")
         expect(calendarMark(match({ status: "in_progress" }), "a")).toBe("live")
         expect(calendarMark(match({ status: "scheduled" }), "a")).toBe("upcoming")
+        expect(calendarMark(match({ status: "cancelled" }), "a")).toBe("cancelled")
     })
 
     // A private match someone isn't in gives no result, rather than a draw
