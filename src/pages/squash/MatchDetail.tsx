@@ -28,6 +28,7 @@ import {
     formatLabel,
     formatWhen,
     gameWinner,
+    scoreProblem,
     isLive,
     nextEnteredGame,
     SIDES,
@@ -119,6 +120,12 @@ function EnterGame({
 
     const save = async (e: React.FormEvent) => {
         e.preventDefault()
+        // Caught here, as the apps do, rather than sent for the API to refuse
+        const problem = scoreProblem(Number(side1), Number(side2), match.points_to)
+        if (problem) {
+            setError(problem)
+            return
+        }
         if (mustFinish && unfinished) {
             setError(`That isn't a finished game to ${match.points_to}`)
             return

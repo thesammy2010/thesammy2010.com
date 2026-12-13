@@ -1,0 +1,3505 @@
+{
+ "about": "Squash scoring scenarios: inputs, and what the API does with them. The API's tests/test_squash_scoring_scenarios.py plays each through the API's own rules and writes the expected parts (run it with UPDATE_SCENARIOS=1 after changing a rule); every client's tests check their copy of the rules against them. Copy it to the clients with scripts/sync_scoring_scenarios.sh. A step's 'after' is the match once that step is done; 'start' is before any.",
+ "games": [
+  {
+   "points_to": 11,
+   "score": [
+    0,
+    0
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    11,
+    0
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    0,
+    11
+   ],
+   "winner": 2,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    11,
+    9
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    9,
+    11
+   ],
+   "winner": 2,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    11,
+    10
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    10,
+    10
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    12,
+    10
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    10,
+    12
+   ],
+   "winner": 2,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    13,
+    11
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    12,
+    11
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    11,
+    5
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    12,
+    5
+   ],
+   "winner": 1,
+   "possible": false
+  },
+  {
+   "points_to": 11,
+   "score": [
+    14,
+    11
+   ],
+   "winner": 1,
+   "possible": false
+  },
+  {
+   "points_to": 11,
+   "score": [
+    15,
+    13
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "score": [
+    13,
+    13
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "score": [
+    15,
+    13
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "score": [
+    15,
+    14
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "score": [
+    16,
+    14
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "score": [
+    14,
+    14
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "score": [
+    17,
+    13
+   ],
+   "winner": 1,
+   "possible": false
+  },
+  {
+   "points_to": 9,
+   "score": [
+    9,
+    7
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 9,
+   "score": [
+    9,
+    8
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 9,
+   "score": [
+    10,
+    8
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 9,
+   "score": [
+    8,
+    8
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 9,
+   "score": [
+    10,
+    7
+   ],
+   "winner": 1,
+   "possible": false
+  }
+ ],
+ "matches": [
+  {
+   "points_to": 11,
+   "best_of": 3,
+   "games": [],
+   "games_won": [
+    0,
+    0
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 3,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     11,
+     7
+    ]
+   ],
+   "games_won": [
+    2,
+    0
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 3,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     7,
+     11
+    ]
+   ],
+   "games_won": [
+    1,
+    1
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 3,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     9,
+     11
+    ]
+   ],
+   "games_won": [
+    1,
+    2
+   ],
+   "winner": 2,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 5,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "games_won": [
+    3,
+    0
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 5,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     11,
+     7
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "games_won": [
+    2,
+    0
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": 1,
+   "games": [
+    [
+     12,
+     14
+    ]
+   ],
+   "games_won": [
+    0,
+    1
+   ],
+   "winner": 2,
+   "possible": true
+  },
+  {
+   "points_to": 15,
+   "best_of": 3,
+   "games": [
+    [
+     15,
+     13
+    ],
+    [
+     16,
+     14
+    ]
+   ],
+   "games_won": [
+    2,
+    0
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": null,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     7,
+     11
+    ]
+   ],
+   "games_won": [
+    1,
+    1
+   ],
+   "winner": null,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": null,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     7,
+     11
+    ],
+    [
+     11,
+     9
+    ]
+   ],
+   "games_won": [
+    2,
+    1
+   ],
+   "winner": 1,
+   "possible": true
+  },
+  {
+   "points_to": 11,
+   "best_of": null,
+   "games": [
+    [
+     11,
+     5
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "games_won": [
+    1,
+    0
+   ],
+   "winner": 1,
+   "possible": true
+  }
+ ],
+ "rallies": [
+  {
+   "name": "A hand moves across on each point, and starts again when the serve's won back",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 1,
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "A hand starts in the box its server prefers",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 1,
+   "preferred_boxes": {
+    "1": "left",
+    "2": "right"
+   },
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        4,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "left",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "The server chooses the other box before the first serve, and it carries on",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 2,
+   "steps": [
+    {
+     "switch_box": true,
+     "after": {
+      "games": [],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": true,
+      "status": "scheduled",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "switch_box": true,
+     "after": {
+      "games": [
+       [
+        1,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 2,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "Side 2 serves first, and side 1 wins it back at once",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 2,
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 2,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "A game to 11 won without reply, then the next game starts",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 1,
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        4,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        5,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        6,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        7,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        8,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        10,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        11,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        11,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        11,
+        0
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "Deuce: from 10 all, play goes on until a side is two clear",
+   "points_to": 11,
+   "best_of": 3,
+   "first_serving_side": 1,
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        1,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        3,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        4,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        4,
+        4
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        5,
+        4
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        5,
+        5
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        6,
+        5
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        6,
+        6
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        7,
+        6
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        7,
+        7
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        8,
+        7
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        8,
+        8
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        8
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        9,
+        9
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        10,
+        9
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        10,
+        10
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        11,
+        10
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        11,
+        11
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        11,
+        12
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        11,
+        13
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "A best of 3 won two games to nil completes the match",
+   "points_to": 9,
+   "best_of": 3,
+   "first_serving_side": 1,
+   "steps": [
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        4,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        5,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        6,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        7,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        8,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        3,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        6,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        7,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        8,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        0
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "games_won": [
+       2,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": null,
+      "can_choose_box": false,
+      "status": "completed",
+      "winning_side": 1
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "A best of 3 that goes to a third game",
+   "points_to": 9,
+   "best_of": 3,
+   "first_serving_side": 2,
+   "steps": [
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        4
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        5
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        6
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        7
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        8
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        2,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        3,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        4,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        5,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        6,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        7,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        8,
+        0
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        1,
+        0
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        2,
+        1
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        3,
+        2
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        3,
+        3
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        4,
+        3
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        4,
+        4
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        5,
+        4
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        0
+       ],
+       [
+        6,
+        4
+       ]
+      ],
+      "games_won": [
+       1,
+       1
+      ],
+      "serving_side": 1,
+      "serving_box": "left",
+      "can_choose_box": false,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 2,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  },
+  {
+   "name": "A best of 1 to 15",
+   "points_to": 15,
+   "best_of": 1,
+   "first_serving_side": 1,
+   "steps": [
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        0,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        1,
+        1
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        1,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        2,
+        2
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        2,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        3,
+        3
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        3,
+        4
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        4,
+        4
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        4,
+        5
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        5,
+        5
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        5,
+        6
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        6,
+        6
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        6,
+        7
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        7,
+        7
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        7,
+        8
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        8,
+        8
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        8,
+        9
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        9,
+        9
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        9,
+        10
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        10,
+        10
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        10,
+        11
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        11,
+        11
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        11,
+        12
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        12,
+        12
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        12,
+        13
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        13,
+        13
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        13,
+        14
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 1,
+     "after": {
+      "games": [
+       [
+        14,
+        14
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 1,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        14,
+        15
+       ]
+      ],
+      "games_won": [
+       0,
+       0
+      ],
+      "serving_side": 2,
+      "serving_box": "right",
+      "can_choose_box": true,
+      "status": "in_progress",
+      "winning_side": null
+     }
+    },
+    {
+     "won_by": 2,
+     "after": {
+      "games": [
+       [
+        14,
+        16
+       ]
+      ],
+      "games_won": [
+       0,
+       1
+      ],
+      "serving_side": 2,
+      "serving_box": null,
+      "can_choose_box": false,
+      "status": "completed",
+      "winning_side": 2
+     }
+    }
+   ],
+   "start": {
+    "games": [],
+    "games_won": [
+     0,
+     0
+    ],
+    "serving_side": 1,
+    "serving_box": "right",
+    "can_choose_box": true,
+    "status": "scheduled",
+    "winning_side": null
+   }
+  }
+ ]
+}
