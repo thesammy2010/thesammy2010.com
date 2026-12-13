@@ -8,6 +8,7 @@ import {
     PlayerStats,
     Rating,
     squashApi,
+    Summary,
     useSquashAccess,
     useSquashLoad,
     counts
@@ -18,6 +19,7 @@ import { Ladder } from "../../components/squash/EloLadder"
 import MatchForm from "../../components/squash/MatchForm"
 import PendingRequests from "../../components/squash/PendingRequests"
 import ColourPreference from "../../components/squash/ColourPreference"
+import FigureTable, { toneClass } from "../../components/squash/FigureTable"
 import ServePreference from "../../components/squash/ServePreference"
 import Sparkline from "../../components/squash/Sparkline"
 import SquashPage from "../../components/squash/SquashPage"
@@ -39,6 +41,9 @@ interface HomeData {
     stats: PlayerStats | null
     // Results waiting on the caller to confirm them
     toConfirm: Match[]
+    // The caller's figures from the API, ready to draw; null from an API
+    // from before it sent them, when they're worked out here instead
+    summary: Summary | null
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -57,10 +62,10 @@ function readSeen(playerId: string): string | null {
     }
 }
 
-function Tile({ value, label }: { value: string; label: string }) {
+function Tile({ value, label, tone }: { value: string; label: string; tone?: string | null }) {
     return (
         <div className="stat-tile">
-            <div className="stat-tile-value">{value}</div>
+            <div className={`stat-tile-value ${toneClass(tone)}`.trim()}>{value}</div>
             <div className="stat-tile-label">{label}</div>
         </div>
     )
@@ -179,8 +184,8 @@ export default function SquashHome() {
     }
 
     const { state, refreshing, reload } = useSquashLoad<HomeData>(async () => {
-        const [players, overall, singles, doubles, history, live, upcoming, mine, stats, toConfirm] = await Promise.all(
-            [
+        const [players, overall, singles, doubles, history, live, upcoming, mine, stats, toConfirm, summary] =
+            await Promise.all([
                 squashApi.players(true),
                 squashApi.ratings(),
                 squashApi.ratings("singles"),
@@ -192,9 +197,10 @@ export default function SquashHome() {
                 meId ? squashApi.matches({ player_id: meId }, 1) : Promise.resolve([]),
                 meId ? squashApi.playerStats(meId) : Promise.resolve(null),
                 // Missing from an API from before, so none
-                squashApi.resultsToConfirm().catch(() => [])
-            ]
-        )
+                squashApi.resultsToConfirm().catch(() => []),
+                // Missing from an API from before, so worked out here
+                meId ? squashApi.mySummary().catch(() => null) : Promise.resolve(null)
+            ])
         return {
             players,
             ratings: { overall, singles, doubles },
@@ -203,7 +209,8 @@ export default function SquashHome() {
             upcoming,
             mine,
             stats,
-            toConfirm
+            toConfirm,
+            summary
         }
     }, [meId])
 
@@ -222,7 +229,7 @@ export default function SquashHome() {
 
     return (
         <SquashPage state={state} refreshing={refreshing} onRefresh={reload} what="Squash">
-            {({ players, ratings, trend, live, upcoming, mine, stats, toConfirm }, me) => {
+            {({ players, ratings, trend, live, upcoming, mine, stats, toConfirm, summary }, me) => {
                 const form = me
                     ? formFor(
                           // Results that count, as the API's figures
@@ -236,6 +243,7 @@ export default function SquashHome() {
                         m.played_at !== null &&
                         Date.now() - new Date(m.played_at).getTime() < 30 * DAY_MS
                 ).length
+                const overallSummary = summary?.scopes.find((s) => s.key === "overall") ?? null
                 const lastMatch = mine.find((m) => m.status === "completed")
                 const changed = changedSince(mine, seen?.at ?? null)
                 const toCome = soonestFirst(upcoming)
@@ -268,7 +276,22 @@ export default function SquashHome() {
                         {me && (
                             <div className="squash-card">
                                 <Ratings ratings={ratings} trend={trend} me={me} />
-                                {stats && (
+                                {stats && overallSummary && (
+                                    <>
+                                        <div className="stats-grid squash-home-tiles">
+                                            <Tile value={String(stats.matches_played)} label="Played" />
+                                            <Tile value={winRate(stats.win_rate)} label="Win rate" />
+                                            <Tile
+                                                value={overallSummary.streak?.value ?? "—"}
+                                                label={overallSummary.streak?.label ?? "Current streak"}
+                                                tone={overallSummary.streak?.tone}
+                                            />
+                                        </div>
+                                        <FigureTable rows={overallSummary.rows} />
+                                    </>
+                                )}
+                                {stats && !overallSummary && (
+                                    // Worked out here, for an API from before it sent the figures
                                     <div className="stats-grid squash-home-tiles">
                                         <Tile value={String(stats.matches_played)} label="Played" />
                                         <Tile value={winRate(stats.win_rate)} label="Win rate" />

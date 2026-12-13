@@ -725,8 +725,45 @@ export interface SquashConfig {
     rating_settled_after?: number
 }
 
+// A figure the API works out and sends ready to show (its ADR 0017): drawn
+// as it is, never worked out or reformatted here. A tone the website doesn't
+// know is drawn as neutral.
+export interface Figure {
+    key: string
+    label: string
+    value: string
+    detail?: string | null
+    tone?: string | null
+    match_id?: string | null
+    game?: number | null
+}
+
+// A row of figures, such as the last 30 days'. Rows sent together have the
+// same figures in the same order, drawn as a table (the API's ADR 0018)
+export interface FigureRow {
+    key: string
+    label: string
+    figures: Figure[]
+}
+
+export interface SummaryScope {
+    // "overall", "singles" or "doubles"
+    key: string
+    label: string
+    format?: MatchFormat | null
+    rows: FigureRow[]
+    streak?: Figure | null
+}
+
+// The caller's figures for Home, from GET /squash/players/me/summary
+export interface Summary {
+    player_id: string
+    scopes: SummaryScope[]
+}
+
 export const squashApi = {
     config: () => request<SquashConfig>("GET", "/config", "Failed to load the squash config"),
+    mySummary: () => request<Summary>("GET", "/players/me/summary", "Failed to load your figures"),
     // The caller's latest request to join, or null if they've none
     myAccessRequest: () =>
         request<AccessRequest>("GET", "/access-requests/me", "Failed to load your request").catch((error) => {
