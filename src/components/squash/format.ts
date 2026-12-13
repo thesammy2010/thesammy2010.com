@@ -120,6 +120,19 @@ export function gameWinner(side1: number, side2: number, pointsTo: number): Side
     return null
 }
 
+// Why a score couldn't have happened, or null if it could, as the API's
+// check_game_score and the apps' SquashScoring.problem: play stops at 11-5,
+// so 12-5 never happens, nor 14-11 past 13-11.
+export function scoreProblem(side1: number, side2: number, pointsTo: number): string | null {
+    const high = Math.max(side1, side2)
+    const low = Math.min(side1, side2)
+    if (high <= pointsTo) return null
+    if (low < pointsTo - 1 || high - low > 2) {
+        return `${side1}–${side2} isn't possible in a game to ${pointsTo}: it would have finished sooner.`
+    }
+    return null
+}
+
 // "Game ball" / "Match ball" for the side one point from taking it.
 export function ballFor(match: Match): { side: Side; kind: "game" | "match" } | null {
     const game = currentGame(match)

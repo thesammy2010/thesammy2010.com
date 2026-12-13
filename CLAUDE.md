@@ -51,6 +51,11 @@ squash group's pages under `/squash`. All of them talk to
 - `components/squash/api.ts` has the types that mirror the API's
   `src/schemas/squash`, and every squash request. Keep it in step with the
   API and with How2Squash's `SharedSquash/SquashModels.swift`.
+- The scoring rules kept here (`gameWinner`, `scoreProblem` in `format.ts`,
+  `serviceBox` in `serve.ts`) are checked against the API's own by
+  `scoringScenarios.test.ts`, from `components/squash/__fixtures__/squash_scoring.json`
+  (API ADR 0019). Don't edit that file here: the API writes it, and its
+  `scripts/sync_scoring_scenarios.sh` copies it in.
 - `components/squash/config.ts` is the API's `GET /squash/config` (API ADR
   0017), read once a page load and kept in localStorage. Numbers a rule
   depends on come from its hooks, with the website's own as the fallback,
