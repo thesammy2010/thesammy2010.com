@@ -129,7 +129,7 @@ function PublicSetting({ me }: { me: Player }) {
 // A button that does something with the API, showing it's busy and any
 // failure beside it. `confirm` asks for a second tap first, for something
 // that can't be undone by the other player.
-function ActionButton({
+export function ActionButton({
     label,
     busyLabel,
     confirm,
@@ -182,7 +182,7 @@ function ActionButton({
     )
 }
 
-function PlayerRow({ player, when, children }: { player: Player; when?: string; children: React.ReactNode }) {
+export function PlayerRow({ player, when, children }: { player: Player; when?: string; children: React.ReactNode }) {
     return (
         <li className="squash-friend-row">
             <Link to={`/squash/players/${player.id}`} className="squash-friend-name">

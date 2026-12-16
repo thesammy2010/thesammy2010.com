@@ -1932,6 +1932,12 @@ select.squash-pill,
     white-space: nowrap;
 }
 
+/* A club match's club, before Unranked when it's both, which then sits beside it */
+.squash-club-badge + .squash-unranked-badge {
+    margin-left: 0;
+}
+
+
 /* For admins: people waiting to join, linking to where they're reviewed */
 .squash-asking {
     display: block;
@@ -3115,4 +3121,18 @@ select.squash-pill,
     background: none;
     -webkit-text-fill-color: var(--theme-fg-c53030);
     color: var(--theme-fg-c53030);
+}
+
+/* Starting a club, and its managers changing its details */
+.squash-club-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.squash-club-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }

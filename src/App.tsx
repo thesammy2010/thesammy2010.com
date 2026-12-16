@@ -45,6 +45,9 @@ import SquashGames from "./pages/squash/Games"
 import SquashFeedback from "./pages/squash/Feedback"
 import SquashLimits from "./pages/squash/Limits"
 import SquashFriends from "./pages/squash/Friends"
+import SquashClubs from "./pages/squash/Clubs"
+import SquashClub from "./pages/squash/Club"
+import SquashClubJoin from "./pages/squash/ClubJoin"
 import SquashInvite from "./pages/squash/Invite"
 import SquashClaim from "./pages/squash/Claim"
 import SquashHome from "./pages/squash/Home"
@@ -98,6 +101,9 @@ const App: React.FC = () => {
                         <Route path="/squash/feedback" element={<SquashFeedback />} />
                         <Route path="/squash/limits" element={<SquashLimits />} />
                         <Route path="/squash/friends" element={<SquashFriends />} />
+                        <Route path="/squash/clubs" element={<SquashClubs />} />
+                        <Route path="/squash/clubs/join/:code/*" element={<SquashClubJoin />} />
+                        <Route path="/squash/clubs/:id" element={<SquashClub />} />
                         {/* With /* too, for a link with a message stuck on that has slashes in it */}
                         <Route path="/squash/invite/:code/*" element={<SquashInvite />} />
                         <Route path="/squash/claim/:code/*" element={<SquashClaim />} />

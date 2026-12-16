@@ -70,7 +70,7 @@ export interface PlayerInput {
 
 // What each player can add only so many of in a day, in the order the API
 // gives them.
-export type LimitKind = "games" | "guests" | "matches" | "comments" | "friend_requests"
+export type LimitKind = "games" | "guests" | "matches" | "comments" | "friend_requests" | "club_invites"
 
 // One of a player's daily limits: their own (null for the usual), the one
 // that applies, and how many they've added in the last 24 hours.
@@ -87,6 +87,9 @@ export interface PlayerLimits {
     player_id: string
     name: string
     limits: LimitUsage[]
+    // How many clubs they can start (their own number, null for the usual)
+    // and have, archived ones included. Missing from an API from before clubs
+    clubs?: { own: number | null; limit: number; used: number } | null
 }
 
 // Everyone's, and how many have joined the group in the last 24 hours
@@ -97,7 +100,10 @@ export interface LimitsOverview {
 }
 
 // A player's own limits; any left out or null is the usual.
-export type PlayerLimitsInput = Partial<Record<LimitKind, number | null>>
+export type PlayerLimitsInput = Partial<Record<LimitKind, number | null>> & {
+    // Left out, it stays as it is; null for the usual
+    clubs_allowed?: number | null
+}
 
 export interface MatchPlayer {
     // Null for someone shown only as "a player": once friends decide who's
@@ -130,6 +136,9 @@ export interface MatchInput {
     notes: string | null
     // Left out of the ratings, though everyone sees it and it counts in stats
     is_unranked: boolean
+    // The club it's played in (everyone in it a member), or null for a
+    // friendly. Left out of an edit, the API keeps the club it had
+    club_id?: string | null
     // Advanced tracking: whether the scorers follow which service box each
     // serve is from, and the referee's calls (lets, strokes and no lets).
     // Missing from an API from before, which called it tracks_box and only
@@ -161,6 +170,9 @@ export interface Match extends MatchInput {
     // The rotation that made it (three or more taking turns, the API making
     // each match as the last ends). Missing from an API from before
     rotation_id?: string | null
+    // The club's name, when it's a club match the caller's in or played in.
+    // Missing from an API from before clubs
+    club?: string | null
     // Who serves first, from the racket the API spins as the match is
     // arranged. Null for a match arranged before then, or when hidden
     first_serving_side?: Side | null
@@ -557,6 +569,98 @@ export interface SuggestedFriend {
 
 export type FriendRequestOutcome = "requested" | "friends" | "already_friends"
 
+// Clubs: players who play each other regularly, run by their managers (the
+// API's ADR 0023). Being in one only adds to what you see.
+export type ClubRole = "manager" | "member"
+export type ClubMemberStatus = "invited" | "requested" | "active" | "left"
+
+export interface ClubSummary {
+    id: string
+    name: string
+    description: string | null
+    venue_id: string | null
+    // The home venue's name
+    venue: string | null
+    is_public: boolean
+    member_count: number
+    // The caller's role, null when they aren't in it (invited, or an admin)
+    role: ClubRole | null
+    // Runs it: one of its managers, or a group admin
+    is_manager: boolean
+    created_at: string
+    // Null while it's in use; archived, it takes nothing new
+    archived_at: string | null
+}
+
+export interface ClubMember {
+    player: Player
+    role: ClubRole
+    // Managers also see those invited
+    status: ClubMemberStatus
+    joined_at: string | null
+    invited_at: string | null
+}
+
+export interface Club extends ClubSummary {
+    members: ClubMember[]
+    // Where the caller stands: active or invited; null for an admin not in it
+    status: ClubMemberStatus | null
+}
+
+export interface ClubInvitation {
+    club: ClubSummary
+    invited_by: Player | null
+    invited_at: string | null
+}
+
+export interface Clubs {
+    clubs: ClubSummary[]
+    invitations: ClubInvitation[]
+    // False once they've started as many as they can
+    can_start_club: boolean
+}
+
+export interface ClubInput {
+    name: string
+    description: string | null
+    venue_id: string | null
+}
+
+// Only what's given changes; archived true archives it, false brings it back
+export interface ClubUpdate {
+    name?: string
+    description?: string | null
+    venue_id?: string | null
+    archived?: boolean
+}
+
+export interface ClubLink {
+    code: string
+    // The link to share, to this website's join page
+    url: string
+    get_app_url: string
+    created_at: string
+}
+
+// The club a link is for, as anyone opening it sees it, before joining
+export interface ClubLinkPreview {
+    club_id: string
+    name: string
+    description: string | null
+    venue: string | null
+    member_count: number
+    members: { name: string; picture_url: string | null; is_manager: boolean }[]
+    shared_by: string | null
+    is_member: boolean
+}
+
+export type ClubJoinOutcome = "joined" | "already_member"
+
+export interface JoinedClub {
+    outcome: ClubJoinOutcome
+    club: ClubSummary
+}
+
 // A player who's chosen to be public, and how the caller stands with them
 export interface PublicPlayer {
     player: Player
@@ -712,6 +816,8 @@ export interface MatchFilters {
     status?: MatchStatus
     format?: MatchFormat
     venue_id?: string
+    // Only this club's matches
+    club_id?: string
     // Played at or after, and at or before, as ISO date-times
     after?: string
     before?: string
@@ -982,6 +1088,44 @@ export const squashApi = {
             `/invites/${encodeURIComponent(code)}/join`,
             "Failed to send the request"
         ),
+    // clubs
+    clubs: () => request<Clubs>("GET", "/clubs", "Failed to load your clubs"),
+    // 400 once they've started as many as they can, saying to contact support
+    startClub: (body: ClubInput) => request<Club>("POST", "/clubs", "Failed to start the club", { body }),
+    club: (id: string) => request<Club>("GET", `/clubs/${id}`, "Failed to load the club"),
+    updateClub: (id: string, body: ClubUpdate) =>
+        request<Club>("PATCH", `/clubs/${id}`, "Failed to save the club", { body }),
+    // Admins only
+    deleteClub: (id: string) => request<void>("DELETE", `/clubs/${id}`, "Failed to delete the club"),
+    inviteToClub: (id: string, playerId: string) =>
+        request<Club>("POST", `/clubs/${id}/invites`, "Failed to invite them", { body: { player_id: playerId } }),
+    acceptClub: (id: string) => request<Club>("POST", `/clubs/${id}/accept`, "Failed to join the club"),
+    // Declines an invitation, or leaves
+    leaveClub: (id: string) => request<void>("DELETE", `/clubs/${id}/membership`, "Failed to leave the club"),
+    setClubRole: (id: string, playerId: string, role: ClubRole) =>
+        request<ClubMember>("PUT", `/clubs/${id}/members/${playerId}`, "Failed to change their role", {
+            body: { role }
+        }),
+    // Removes a member, or withdraws an invitation
+    removeFromClub: (id: string, playerId: string) =>
+        request<void>("DELETE", `/clubs/${id}/members/${playerId}`, "Failed to remove them"),
+    clubLink: (id: string) => request<ClubLink>("GET", `/clubs/${id}/link`, "Failed to load the club's link"),
+    newClubLink: (id: string) => request<ClubLink>("POST", `/clubs/${id}/link`, "Failed to make a new link"),
+    lookUpClubLink: (code: string) =>
+        request<ClubLinkPreview>("GET", `/club-links/${encodeURIComponent(code)}`, "That link has expired"),
+    joinClub: (code: string) =>
+        request<JoinedClub>("POST", `/club-links/${encodeURIComponent(code)}`, "Failed to join the club"),
+    // For someone signed in but not in the group, once friends decide who's seen
+    lookUpClubLinkToJoin: (code: string) =>
+        request<ClubLinkPreview>("GET", `/club-links/${encodeURIComponent(code)}/join`, "That link has expired"),
+    joinClubAsNewcomer: (code: string) =>
+        request<JoinedClub>("POST", `/club-links/${encodeURIComponent(code)}/join`, "Failed to join the club"),
+    // The club's own ladder, from its matches alone; provisional ratings
+    // included, marked
+    clubRatings: (id: string, format?: MatchFormat) =>
+        request<Rating[]>("GET", `/clubs/${id}/ratings`, "Failed to load the club's ladder", {
+            query: { format }
+        }),
     // Who you've blocked, by player id
     blocks: () => request<string[]>("GET", "/blocks", "Failed to load who you've blocked"),
     // Hides their comments and picture, ends any friendship, and stops requests either way

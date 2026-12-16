@@ -17,8 +17,12 @@ const LABELS: Record<LimitKind, string> = {
     guests: "Guests",
     matches: "Matches",
     comments: "Comments",
-    friend_requests: "Friend requests"
+    friend_requests: "Friend requests",
+    club_invites: "Club invites"
 }
+
+// A kind from an API newer than this page, by its own name
+const label = (kind: LimitKind) => LABELS[kind] ?? kind
 
 // A limit as typed: blank for the usual, else a whole number from 0.
 function parsed(text: string): number | null | undefined {
@@ -60,9 +64,10 @@ function LimitsEditor({
     const [typed, setTyped] = useState<Record<string, string>>(
         Object.fromEntries(row.limits.map((usage) => [usage.kind, usage.own?.toString() ?? ""]))
     )
+    const [clubs, setClubs] = useState(row.clubs?.own?.toString() ?? "")
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const custom = row.limits.some((usage) => usage.own !== null)
+    const custom = row.limits.some((usage) => usage.own !== null) || (row.clubs?.own ?? null) !== null
 
     const save = async (body: PlayerLimitsInput) => {
         setSaving(true)
@@ -86,6 +91,14 @@ function LimitsEditor({
             }
             body[usage.kind] = value
         }
+        if (row.clubs) {
+            const allowed = parsed(clubs)
+            if (allowed === undefined) {
+                setError("A limit is a whole number, or blank for the usual")
+                return
+            }
+            body.clubs_allowed = allowed
+        }
         void save(body)
     }
 
@@ -93,7 +106,7 @@ function LimitsEditor({
         <form className="squash-limit-editor" onSubmit={submit}>
             {row.limits.map((usage) => (
                 <label key={usage.kind}>
-                    {LABELS[usage.kind]} a day
+                    {label(usage.kind)} a day
                     <input
                         type="number"
                         min={0}
@@ -104,6 +117,19 @@ function LimitsEditor({
                     />
                 </label>
             ))}
+            {row.clubs && (
+                <label>
+                    Clubs they can start ({row.clubs.used} so far)
+                    <input
+                        type="number"
+                        min={0}
+                        value={clubs}
+                        onChange={(e) => setClubs(e.target.value)}
+                        placeholder={`Usual (${row.clubs.limit})`}
+                        disabled={saving}
+                    />
+                </label>
+            )}
             <div className="squash-limit-editor-actions">
                 <button type="submit" className="squash-primary-button" disabled={saving}>
                     {saving ? "Saving..." : "Save"}
@@ -113,7 +139,7 @@ function LimitsEditor({
                         type="button"
                         className="squash-secondary-button"
                         disabled={saving}
-                        onClick={() => void save({})}
+                        onClick={() => void save(row.clubs ? { clubs_allowed: null } : {})}
                     >
                         Back to usual
                     </button>
@@ -195,7 +221,7 @@ export default function Limits() {
                                 <span role="columnheader">Player</span>
                                 {kinds.map((kind) => (
                                     <span role="columnheader" key={kind}>
-                                        {LABELS[kind]}
+                                        {label(kind)}
                                     </span>
                                 ))}
                                 <span role="columnheader" />
@@ -206,7 +232,7 @@ export default function Limits() {
                                         {row.name}
                                     </span>
                                     {row.limits.map((usage) => (
-                                        <span role="cell" key={usage.kind} data-label={LABELS[usage.kind]}>
+                                        <span role="cell" key={usage.kind} data-label={label(usage.kind)}>
                                             <Usage used={usage.used} limit={usage.limit} custom={usage.own !== null} />
                                         </span>
                                     ))}
