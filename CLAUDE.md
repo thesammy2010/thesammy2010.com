@@ -119,7 +119,7 @@ squash group's pages under `/squash`. All of them talk to
   yet in the group in). The match form's Club picker offers only the club's
   members and no guests; an edit sends `club_id` only when it's changed
   here, so the API keeps a club the caller can't see. Club links aren't in
-  `apple-app-site-association` until the app opens them.
+  `apple-app-site-association`, so the app opens them (from How2Squash #110).
 - Invite and claim links are read with `linkCode` (`friends.ts`), and
   routed with a trailing `/*`, so one with a shared message glued on after
   a space, slashes and all, still finds its code.
