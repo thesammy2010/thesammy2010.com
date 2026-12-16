@@ -618,6 +618,9 @@ export interface Clubs {
     invitations: ClubInvitation[]
     // False once they've started as many as they can
     can_start_club: boolean
+    // Why they can't, to show in place of Start a club; null when they can.
+    // Missing from an API from before
+    cannot_start_reason?: string | null
 }
 
 export interface ClubInput {
