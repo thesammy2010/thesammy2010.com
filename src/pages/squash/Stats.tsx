@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom"
 
 import { formatCount } from "../../components/go_heavier/format"
 import {
+    ClubSummary,
     Match,
     MatchFormat,
     MATCHES_PAGE_SIZE,
@@ -13,6 +14,7 @@ import {
     useSquashLoad,
     counts
 } from "../../components/squash/api"
+import ClubLadder from "../../components/squash/ClubLadder"
 import EloLadder from "../../components/squash/EloLadder"
 import PartnershipLadder from "../../components/squash/PartnershipLadder"
 import SquashPage from "../../components/squash/SquashPage"
@@ -35,6 +37,8 @@ interface StatsData {
     matches: Match[]
     // Each format's own ladder
     ratings: Record<MatchFormat, Rating[]>
+    // Yours, for picking one club's matches alone
+    clubs: ClubSummary[]
 }
 
 const FORM_LENGTH = 5
@@ -43,10 +47,11 @@ const FORMATS: MatchFormat[] = ["singles", "doubles"]
 
 // Every completed match: the figures span the group's whole history, less
 // the private matches the caller isn't in, whose results they can't see.
-async function allCompleted(): Promise<Match[]> {
+// With a club, its matches alone.
+async function allCompleted(clubId: string | null): Promise<Match[]> {
     const matches: Match[] = []
     for (let page = 1; ; page++) {
-        const next = await squashApi.matches({ status: "completed" }, page)
+        const next = await squashApi.matches({ status: "completed", club_id: clubId ?? undefined }, page)
         matches.push(...next)
         if (next.length < MATCHES_PAGE_SIZE) {
             // Only results that count, as the API's own figures have them
@@ -104,26 +109,65 @@ function RecordRow({
 export default function Stats() {
     const [searchParams, setSearchParams] = useSearchParams()
     const chosen = searchParams.get("format")
+    // One club's matches alone, on its own ladder; none for every match
+    const clubId = searchParams.get("club")
+    const choose = (changes: Record<string, string | null>) => {
+        const next = new URLSearchParams(searchParams)
+        for (const [key, value] of Object.entries(changes)) {
+            if (value) {
+                next.set(key, value)
+            } else {
+                next.delete(key)
+            }
+        }
+        setSearchParams(next, { replace: true })
+    }
 
     const { state, refreshing, reload } = useSquashLoad<StatsData>(async () => {
-        const [players, matches, singles, doubles] = await Promise.all([
+        const [players, matches, singles, doubles, clubs] = await Promise.all([
             squashApi.players(true),
-            allCompleted(),
+            allCompleted(clubId),
             squashApi.ratings("singles"),
-            squashApi.ratings("doubles")
+            squashApi.ratings("doubles"),
+            squashApi
+                .clubs()
+                .then((found) => found.clubs.filter((club) => club.role !== null))
+                .catch(() => [] as ClubSummary[])
         ])
-        return { players, matches, ratings: { singles, doubles } }
-    }, [])
+        return { players, matches, ratings: { singles, doubles }, clubs }
+    }, [clubId])
 
     return (
         <SquashPage state={state} refreshing={refreshing} onRefresh={reload} what="Stats">
-            {({ players, matches: all, ratings }, me) => {
+            {({ players, matches: all, ratings, clubs }, me) => {
+                const club = clubs.find((c) => c.id === clubId) ?? null
+                const clubPicker =
+                    clubs.length > 0 ? (
+                        <select
+                            className="squash-input squash-stats-club"
+                            value={clubId ?? ""}
+                            onChange={(e) => choose({ club: e.target.value || null })}
+                            aria-label="Which matches"
+                        >
+                            <option value="">All matches</option>
+                            {clubs.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name}
+                                </option>
+                            ))}
+                        </select>
+                    ) : null
                 if (all.length === 0) {
                     return (
                         <>
                             <h2 className="squash-title">Stats</h2>
+                            {clubPicker}
                             <div className="squash-card squash-empty">
-                                <p>No completed matches yet. Stats appear once the first one is finished.</p>
+                                <p>
+                                    {club
+                                        ? `No completed ${club.name} matches yet.`
+                                        : "No completed matches yet. Stats appear once the first one is finished."}
+                                </p>
                                 <Link className="squash-link" to="/squash/matches">
                                     Go to matches
                                 </Link>
@@ -147,12 +191,13 @@ export default function Stats() {
                                     role="radio"
                                     aria-checked={f === format}
                                     className={f === format ? "active" : ""}
-                                    onClick={() => setSearchParams({ format: f }, { replace: true })}
+                                    onClick={() => choose({ format: f })}
                                 >
                                     {f === "singles" ? "Singles" : "Doubles"}
                                 </button>
                             ))}
                         </div>
+                        {clubPicker}
                     </div>
                 )
                 if (matches.length === 0) {
@@ -197,9 +242,13 @@ export default function Stats() {
                             )}
                         </div>
 
-                        <EloLadder ratings={ratings[format]} format={format} players={players} me={me} />
+                        {club ? (
+                            <ClubLadder clubId={club.id} format={format} />
+                        ) : (
+                            <EloLadder ratings={ratings[format]} format={format} players={players} me={me} />
+                        )}
 
-                        {format === "doubles" && <PartnershipLadder players={players} me={me} />}
+                        {format === "doubles" && !club && <PartnershipLadder players={players} me={me} />}
 
                         <div className="squash-card">
                             <h4 className="squash-card-title">Form</h4>
