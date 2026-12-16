@@ -159,7 +159,10 @@ export default function Clubs() {
                     <section className="squash-card">
                         <h3 className="squash-card-title">Your clubs</h3>
                         {data.clubs.length === 0 ? (
-                            <p className="squash-muted">None yet. Start one, or ask a club's manager for its link.</p>
+                            <p className="squash-muted">
+                                None yet. Ask a club's manager for its link{data.can_start_club ? ", or start one" : ""}
+                                .
+                            </p>
                         ) : (
                             <ul className="squash-friend-list">
                                 {data.clubs.map((club) => (
@@ -171,7 +174,8 @@ export default function Clubs() {
                             <StartClub onStarted={(club) => navigate(`/squash/clubs/${club.id}`)} />
                         ) : (
                             <p className="squash-muted">
-                                You've started as many clubs as you can. Contact support if you need another.
+                                {data.cannot_start_reason ??
+                                    "You've started as many clubs as you can. Contact support if you need another."}
                             </p>
                         )}
                     </section>
