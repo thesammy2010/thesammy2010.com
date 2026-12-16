@@ -11,6 +11,7 @@ const LINKS = [
     { to: "/squash/games", label: "🎯 Games" },
     { to: "/squash/players", label: "👥 Players" },
     { to: "/squash/friends", label: "🤝 Friends" },
+    { to: "/squash/clubs", label: "🏟️ Clubs" },
     { to: "/squash/stats", label: "📊 Stats" },
     { to: "/squash/feedback", label: "💬 Feedback" },
     { to: "/squash/limits", label: "🚦 Limits" }

@@ -59,6 +59,11 @@ function Scoreboard({ match, players }: { match: Match; players: Player[] }) {
                     {formatWhen(match.played_at)}
                     {match.venue && <span className="squash-muted"> · {match.venue}</span>}
                 </span>
+                {match.club && match.club_id && (
+                    <Link to={`/squash/clubs/${match.club_id}`} className="squash-unranked-badge squash-club-badge">
+                        {match.club}
+                    </Link>
+                )}
                 {match.is_unranked && <span className="squash-unranked-badge">Unranked</span>}
                 <span className={`squash-status squash-status-${match.status}`}>{STATUS_LABELS[match.status]}</span>
             </div>

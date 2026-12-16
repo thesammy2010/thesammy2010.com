@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react"
 
-import { Match, MatchFormat, MatchInput, Player, Side, squashApi, Venue } from "./api"
+import { Club, ClubSummary, Match, MatchFormat, MatchInput, Player, Side, squashApi, Venue } from "./api"
 import { advancedTracking, fromLocalInput, toLocalInput } from "./format"
 import { useCanAccess } from "../../roles"
 import { nearestVenue, recentVenueIds, venueChoices, venueDetail, venueNamed } from "./venuePicking"
@@ -14,6 +14,8 @@ interface Props {
     match?: Match
     // A new match's format before it's chosen, such as the list's filter
     defaultFormat?: MatchFormat
+    // A new match's club before it's chosen, such as from the club's page
+    defaultClubId?: string
     onClose: () => void
     onSaved: (match: Match) => void
 }
@@ -40,7 +42,7 @@ function slotsFor(format: MatchFormat, match: Match | undefined, me: Player | nu
 // The choice in a player's list that adds a guest instead
 const ADD_GUEST = "__add_guest__"
 
-export default function MatchForm({ players, me, match, defaultFormat, onClose, onSaved }: Props) {
+export default function MatchForm({ players, me, match, defaultFormat, defaultClubId, onClose, onSaved }: Props) {
     const [format, setFormat] = useState<MatchFormat>(match?.format ?? defaultFormat ?? "singles")
     const [slots, setSlots] = useState<Slots>(slotsFor(match?.format ?? defaultFormat ?? "singles", match, me))
     const [bestOf, setBestOf] = useState(match?.best_of ? String(match.best_of) : "")
@@ -74,7 +76,57 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
         p.id === me?.id ||
         p.user_id === null ||
         already.has(p.id)
-    const everyone = [...players.filter(mayPlay), ...guests.filter((g) => !players.some((p) => p.id === g.id))]
+    // The club it's played in, "" for a friendly. Your clubs still in use,
+    // and the chosen one's members, who are the only ones who can play in it
+    const startClub = match ? match.club_id ?? "" : defaultClubId ?? ""
+    const [clubId, setClubId] = useState(startClub)
+    const [clubs, setClubs] = useState<ClubSummary[]>([])
+    const [club, setClub] = useState<Club | null>(null)
+    useEffect(() => {
+        let cancelled = false
+        squashApi.clubs().then(
+            (found) => !cancelled && setClubs(found.clubs.filter((c) => c.archived_at === null && c.role !== null)),
+            () => undefined
+        )
+        return () => {
+            cancelled = true
+        }
+    }, [])
+    useEffect(() => {
+        if (!clubId) {
+            setClub(null)
+            return
+        }
+        let cancelled = false
+        squashApi.club(clubId).then(
+            (found) => !cancelled && setClub(found),
+            () => undefined
+        )
+        return () => {
+            cancelled = true
+        }
+    }, [clubId])
+    const members = club?.members.filter((m) => m.status === "active").map((m) => m.player) ?? []
+    const everyone = clubId
+        ? [...members, ...players.filter((p) => already.has(p.id) && !members.some((m) => m.id === p.id))]
+        : [...players.filter(mayPlay), ...guests.filter((g) => !players.some((p) => p.id === g.id))]
+    // A match with someone outside the club, or a guest, is a friendly
+    const chooseClub = (next: string) => {
+        setClubId(next)
+        if (!next) {
+            return
+        }
+        squashApi.club(next).then(
+            (found) => {
+                const ids = new Set(found.members.filter((m) => m.status === "active").map((m) => m.player.id))
+                setSlots((current) => current.map((side) => side.map((id) => (ids.has(id) ? id : ""))) as Slots)
+                if (found.venue) {
+                    setVenueText((typed) => typed || found.venue || "")
+                }
+            },
+            () => undefined
+        )
+    }
 
     const addGuest = async () => {
         if (!guestFor || !guestName.trim()) {
@@ -198,7 +250,10 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                 tracks_box: tracking,
                 players: slots.flatMap((side, i) =>
                     side.map((playerId) => ({ player_id: playerId, side: (i + 1) as Side }))
-                )
+                ),
+                // Only when chosen here: left out, an edit keeps the club, so
+                // one the caller can't see isn't cleared
+                ...(clubId !== startClub || (!match && clubId) ? { club_id: clubId || null } : {})
             }
             onSaved(match ? await squashApi.updateMatch(match.id, body) : await squashApi.createMatch(body))
         } catch (err) {
@@ -215,6 +270,27 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                 </button>
                 <h2>{match ? "Edit match" : "New match"}</h2>
                 <form onSubmit={handleSubmit}>
+                    {(clubs.length > 0 || startClub) && (
+                        <label>
+                            <span>Club</span>
+                            <select value={clubId} onChange={(e) => chooseClub(e.target.value)} aria-label="Club">
+                                <option value="">Friendly</option>
+                                {clubs.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                                {startClub && !clubs.some((c) => c.id === startClub) && (
+                                    <option value={startClub}>{match?.club ?? "Its club"}</option>
+                                )}
+                            </select>
+                            <span className="squash-muted">
+                                {clubId
+                                    ? `Only ${club?.name ?? "the club"}'s members can play, and all of them see it.`
+                                    : "Your friends and guests. Those who see you or them see it."}
+                            </span>
+                        </label>
+                    )}
                     <div className="squash-segmented" role="radiogroup" aria-label="Format">
                         {(["singles", "doubles"] as MatchFormat[]).map((option) => (
                             <button
@@ -260,7 +336,7 @@ export default function MatchForm({ players, me, match, defaultFormat, onClose, 
                                                         {p.user_id === null ? " (guest)" : ""}
                                                     </option>
                                                 ))}
-                                            <option value={ADD_GUEST}>＋ Add a guest…</option>
+                                            {!clubId && <option value={ADD_GUEST}>＋ Add a guest…</option>}
                                         </select>
                                         {guestFor?.[0] === sideIndex && guestFor?.[1] === slotIndex && (
                                             <div className="squash-add-guest">

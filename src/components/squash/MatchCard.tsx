@@ -29,6 +29,7 @@ export default function MatchCard({ match, players, me }: Props) {
                     {formatWhen(match.played_at)}
                     {match.venue && <span className="squash-muted"> · {match.venue}</span>}
                 </span>
+                {match.club && <span className="squash-unranked-badge squash-club-badge">{match.club}</span>}
                 {match.is_unranked && <span className="squash-unranked-badge">Unranked</span>}
                 <span className={`squash-status squash-status-${match.status}`}>{STATUS_LABELS[match.status]}</span>
             </div>
