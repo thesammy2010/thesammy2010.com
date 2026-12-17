@@ -16,6 +16,7 @@ import MatchForm from "../../components/squash/MatchForm"
 import SquashPage from "../../components/squash/SquashPage"
 import { clubLink } from "../../components/squash/clubs"
 import { ActionButton, PlayerRow } from "./Friends"
+import { useCanAccess } from "../../roles"
 
 interface Loaded {
     club: ClubData
@@ -101,7 +102,12 @@ function InviteByName({
     onInvited: (club: ClubData) => void
 }) {
     const [playerId, setPlayerId] = useState("")
-    const inClub = new Set(club.members.map((member) => member.player.id))
+    // An admin can also add someone at once, with no invitation to accept
+    // (the API's ADR 0027), including someone already invited
+    const isAdmin = useCanAccess("POST", "/squash/players")
+    const inClub = new Set(
+        club.members.filter((member) => !isAdmin || member.status === "active").map((member) => member.player.id)
+    )
     const choices = players
         .filter((player) => player.user_id !== null && player.is_active && !inClub.has(player.id))
         .sort((a, b) => a.name.localeCompare(b.name))
@@ -117,19 +123,29 @@ function InviteByName({
                 onChange={(e) => setPlayerId(e.target.value)}
                 aria-label="Player to invite"
             >
-                <option value="">Invite someone…</option>
+                <option value="">{isAdmin ? "Invite or add someone…" : "Invite someone…"}</option>
                 {choices.map((player) => (
                     <option key={player.id} value={player.id}>
                         {player.name}
                     </option>
                 ))}
             </select>
-            {playerId && (
+            {playerId && !club.members.some((m) => m.player.id === playerId) && (
                 <ActionButton
                     label="Invite"
                     busyLabel="Inviting..."
                     onClick={async () => {
                         onInvited(await squashApi.inviteToClub(club.id, playerId))
+                        setPlayerId("")
+                    }}
+                />
+            )}
+            {playerId && isAdmin && (
+                <ActionButton
+                    label="Add now"
+                    busyLabel="Adding..."
+                    onClick={async () => {
+                        onInvited(await squashApi.addToClub(club.id, [playerId]))
                         setPlayerId("")
                     }}
                 />

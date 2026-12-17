@@ -1102,6 +1102,9 @@ export const squashApi = {
     deleteClub: (id: string) => request<void>("DELETE", `/clubs/${id}`, "Failed to delete the club"),
     inviteToClub: (id: string, playerId: string) =>
         request<Club>("POST", `/clubs/${id}/invites`, "Failed to invite them", { body: { player_id: playerId } }),
+    // Admins only: members at once, with no invitation to accept, and not told
+    addToClub: (id: string, playerIds: string[]) =>
+        request<Club>("POST", `/clubs/${id}/members`, "Failed to add them", { body: { player_ids: playerIds } }),
     acceptClub: (id: string) => request<Club>("POST", `/clubs/${id}/accept`, "Failed to join the club"),
     // Declines an invitation, or leaves
     leaveClub: (id: string) => request<void>("DELETE", `/clubs/${id}/membership`, "Failed to leave the club"),
