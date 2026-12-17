@@ -3136,3 +3136,9 @@ select.squash-pill,
     flex-direction: column;
     gap: 4px;
 }
+
+/* Stats' choice of every match or one club's */
+.squash-stats-club {
+    width: auto;
+    max-width: 14rem;
+}

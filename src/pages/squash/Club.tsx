@@ -1,17 +1,16 @@
-import React, { useEffect, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import React, { useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import { QRCodeSVG } from "qrcode.react"
 
 import {
     Club as ClubData,
     ClubLink,
     Match,
-    MatchFormat,
     Player,
-    Rating,
     squashApi,
     useSquashLoad
 } from "../../components/squash/api"
+import ClubLadder from "../../components/squash/ClubLadder"
 import MatchCard from "../../components/squash/MatchCard"
 import MatchForm from "../../components/squash/MatchForm"
 import SquashPage from "../../components/squash/SquashPage"
@@ -23,85 +22,6 @@ interface Loaded {
     matches: Match[]
     // Everyone the caller sees by name, for the match form and inviting
     players: Player[]
-}
-
-// The club's own ladder, from its matches alone. Provisional ratings show,
-// marked P, as a new club's ladder would otherwise stay empty for weeks.
-function ClubLadder({ clubId }: { clubId: string }) {
-    const [format, setFormat] = useState<MatchFormat>("singles")
-    const [ratings, setRatings] = useState<Rating[] | null>(null)
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        let cancelled = false
-        setRatings(null)
-        setError(null)
-        squashApi.clubRatings(clubId, format).then(
-            (found) => !cancelled && setRatings(found),
-            (err) => !cancelled && setError((err as Error).message)
-        )
-        return () => {
-            cancelled = true
-        }
-    }, [clubId, format])
-
-    return (
-        <section className="squash-card">
-            <h3 className="squash-card-title">Ladder</h3>
-            <div className="squash-segmented" role="radiogroup" aria-label="Ladder">
-                {(["singles", "doubles"] as MatchFormat[]).map((option) => (
-                    <button
-                        key={option}
-                        type="button"
-                        role="radio"
-                        aria-checked={format === option}
-                        className={format === option ? "active" : ""}
-                        onClick={() => setFormat(option)}
-                    >
-                        {option === "singles" ? "Singles" : "Doubles"}
-                    </button>
-                ))}
-            </div>
-            {error && <p className="error-message">{error}</p>}
-            {ratings === null && !error && <p className="squash-muted">Loading...</p>}
-            {ratings?.length === 0 && (
-                <p className="squash-muted">No club matches count yet. Play one, and confirm its result.</p>
-            )}
-            {ratings && ratings.length > 0 && (
-                <table className="squash-table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Player</th>
-                            <th>Rating</th>
-                            <th>Matches</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {ratings.map((rating) => (
-                            <tr key={rating.player_id}>
-                                <td>{rating.rank}</td>
-                                <td>
-                                    <Link to={`/squash/players/${rating.player_id}`}>{rating.name}</Link>
-                                    {rating.provisional && (
-                                        <span className="squash-muted" title="From fewer than 20 games">
-                                            {" "}
-                                            P
-                                        </span>
-                                    )}
-                                </td>
-                                <td>{rating.rating}</td>
-                                <td>{rating.matches_rated}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
-            <p className="squash-muted">
-                Worked out from the club's ranked matches alone. A club match counts on the overall ladder too.
-            </p>
-        </section>
-    )
 }
 
 // The club's link, which joins at once, to copy or show as a QR code.
