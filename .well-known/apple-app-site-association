@@ -13,6 +13,10 @@
                         "comment": "And a guest's links to claim their matches"
                     },
                     {
+                        "/": "/squash/clubs/join/*",
+                        "comment": "And a club's link, which joins it"
+                    },
+                    {
                         "/": "/squash/matches/*",
                         "comment": "And a match's or game's link, shared to point to it"
                     }
