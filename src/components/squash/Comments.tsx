@@ -29,7 +29,7 @@ function CommentItem({
     onDelete: () => void
 }) {
     const ownUserId = useOwnUserId()
-    const isAdmin = useIsAdmin()
+    const isAdmin = useIsAdmin("squash")
     const [editing, setEditing] = useState<string | null>(null)
     const [confirming, setConfirming] = useState(false)
     const [busy, setBusy] = useState(false)

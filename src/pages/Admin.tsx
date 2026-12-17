@@ -9,7 +9,11 @@ import "./Admin.css"
 // Root-level, not under /go-heavier: admin tools here are expected to reach
 // across the whole site, not just the go-heavier resources.
 export default function Admin() {
-    const isAdmin = useIsAdmin()
+    // Managing users is for the account's admins, and letting people into
+    // squash for the group's, so each sees their own cards
+    const isAccountAdmin = useIsAdmin()
+    const isSquashAdmin = useIsAdmin("squash")
+    const isAdmin = isAccountAdmin || isSquashAdmin
     const canProvision = useCanAccess("POST", "/admin/users")
     const canListUsers = useCanAccess("GET", "/admin/users")
     const canChangeRole = useCanAccess("PATCH", "/users/x/role")
@@ -40,17 +44,21 @@ export default function Admin() {
                                     <div className="admin-card-icon">👥</div>
                                     <div className="admin-card-content">
                                         <div className="admin-card-title">Users</div>
-                                        <p className="admin-card-caption">Change a role, or remove someone's access</p>
+                                        <p className="admin-card-caption">
+                                            Change what someone can do, or remove their access
+                                        </p>
                                     </div>
                                 </Link>
                             )}
-                            <Link to="/admin/squash-requests" className="admin-card">
-                                <div className="admin-card-icon">🎾</div>
-                                <div className="admin-card-content">
-                                    <div className="admin-card-title">Squash requests</div>
-                                    <p className="admin-card-caption">Let in people who've asked to join squash</p>
-                                </div>
-                            </Link>
+                            {isSquashAdmin && (
+                                <Link to="/admin/squash-requests" className="admin-card">
+                                    <div className="admin-card-icon">🎾</div>
+                                    <div className="admin-card-content">
+                                        <div className="admin-card-title">Squash requests</div>
+                                        <p className="admin-card-caption">Let in people who've asked to join squash</p>
+                                    </div>
+                                </Link>
+                            )}
                         </div>
                     </div>
                 ) : !isSignedIn() ? (

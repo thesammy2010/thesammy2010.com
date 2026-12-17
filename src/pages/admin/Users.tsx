@@ -2,9 +2,17 @@ import React, { useEffect, useState } from "react"
 
 import { API_URL, ApiError, PERMISSION_DENIED_MESSAGE } from "../../configs"
 import { apiFetch, signOut } from "../../auth"
-import { isSignedIn, useCanAccess, useIsAdmin, useOwnUserId, UserRole } from "../../roles"
+import {
+    isSignedIn,
+    Project,
+    ProjectRoles as Roles,
+    useCanAccess,
+    useIsAdmin,
+    useOwnUserId,
+    UserRole
+} from "../../roles"
 import AdminNavBar from "../../components/admin/NavBar"
-import RoleSelect from "../../components/admin/RoleSelect"
+import ProjectRoles from "../../components/admin/ProjectRoles"
 import SignInPrompt from "../../components/SignInPrompt"
 import "./AdminForms.css"
 import "./Users.css"
@@ -12,6 +20,8 @@ import "./Users.css"
 interface UserRow {
     id: string
     role: UserRole
+    // Missing from an API from before roles were per project
+    roles?: Roles
     email: string | null
     name: string | null
     created_at: string
@@ -58,14 +68,14 @@ export default function Users() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [canList])
 
-    const handleRoleChange = async (userId: string, role: UserRole) => {
+    const handleRoleChange = async (userId: string, role: UserRole, project?: Project) => {
         setRowLoading((prev) => ({ ...prev, [userId]: true }))
         setRowErrors((prev) => ({ ...prev, [userId]: "" }))
         try {
             const response = await apiFetch(`${API_URL}/users/${userId}/role`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ role })
+                body: JSON.stringify({ role, project })
             })
             if (!response.ok) {
                 throw new ApiError(response.status, "Failed to update role")
@@ -117,29 +127,43 @@ export default function Users() {
                         <>
                             <div className="admin-form-hero">
                                 <h1>👥 Users</h1>
-                                <p>Change a role, or remove someone's access.</p>
+                                <p>Change what someone can do in each part of the site, or remove their access.</p>
                             </div>
                             {loadError && <p className="admin-error">{loadError}</p>}
                             {!loadError && users === null && <p className="admin-users-loading">Loading...</p>}
                             {!loadError && users !== null && (
                                 <div className="admin-users-grid">
                                     {users.map((user) => (
-                                        <div key={user.id} className={`admin-user-card ${user.id === ownUserId ? "admin-user-card-self" : ""}`}>
+                                        <div
+                                            key={user.id}
+                                            className={`admin-user-card ${
+                                                user.id === ownUserId ? "admin-user-card-self" : ""
+                                            }`}
+                                        >
                                             <div className="admin-user-card-row admin-user-card-id-row">
                                                 <div className="admin-user-identity">
-                                                    <span className="admin-user-name">{user.name || "Unnamed user"}</span>
-                                                    {user.email && <span className="admin-user-email">{user.email}</span>}
+                                                    <span className="admin-user-name">
+                                                        {user.name || "Unnamed user"}
+                                                    </span>
+                                                    {user.email && (
+                                                        <span className="admin-user-email">{user.email}</span>
+                                                    )}
                                                     <code className="admin-user-id" title={user.id}>
                                                         {user.id}
                                                     </code>
                                                 </div>
-                                                {user.id === ownUserId && <span className="admin-user-you-badge">You</span>}
+                                                {user.id === ownUserId && (
+                                                    <span className="admin-user-you-badge">You</span>
+                                                )}
                                             </div>
                                             {canChangeRole && (
                                                 <div className="admin-user-card-row">
-                                                    <RoleSelect
-                                                        value={user.role}
-                                                        onChange={(role) => handleRoleChange(user.id, role)}
+                                                    <ProjectRoles
+                                                        role={user.role}
+                                                        roles={user.roles}
+                                                        onChange={(role, project) =>
+                                                            handleRoleChange(user.id, role, project)
+                                                        }
                                                     />
                                                 </div>
                                             )}
@@ -151,9 +175,7 @@ export default function Users() {
                                                         : "Never signed in"}
                                                 </span>
                                             </div>
-                                            {rowErrors[user.id] && (
-                                                <p className="admin-error">{rowErrors[user.id]}</p>
-                                            )}
+                                            {rowErrors[user.id] && <p className="admin-error">{rowErrors[user.id]}</p>}
                                             <div className="admin-user-card-row admin-user-card-actions-row">
                                                 {canDelete && confirmingId !== user.id && (
                                                     <button

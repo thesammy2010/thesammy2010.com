@@ -93,7 +93,7 @@ function PendingRequest({
 }
 
 export default function SquashRequests() {
-    const isAdmin = useIsAdmin()
+    const isAdmin = useIsAdmin("squash")
     const [requests, setRequests] = useState<AdminAccessRequest[] | null>(null)
     // Players nobody has signed in as, such as friends recorded in matches
     const [unlinked, setUnlinked] = useState<Player[]>([])
