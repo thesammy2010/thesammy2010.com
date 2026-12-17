@@ -3137,6 +3137,23 @@ select.squash-pill,
     gap: 4px;
 }
 
+/* A club's Public switch: the box beside its name, not above it */
+.squash-club-form label.squash-club-public {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.squash-club-public input {
+    width: auto;
+    margin: 0;
+}
+
+/* A public club's description, on a line of its own under its name */
+.squash-club-about {
+    display: block;
+}
+
 /* Stats' choice of every match or one club's */
 .squash-stats-club {
     width: auto;

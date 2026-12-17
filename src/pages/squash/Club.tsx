@@ -2,14 +2,7 @@ import React, { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { QRCodeSVG } from "qrcode.react"
 
-import {
-    Club as ClubData,
-    ClubLink,
-    Match,
-    Player,
-    squashApi,
-    useSquashLoad
-} from "../../components/squash/api"
+import { Club as ClubData, ClubLink, Match, Player, squashApi, useSquashLoad } from "../../components/squash/api"
 import ClubLadder from "../../components/squash/ClubLadder"
 import MatchCard from "../../components/squash/MatchCard"
 import MatchForm from "../../components/squash/MatchForm"
@@ -158,16 +151,24 @@ function InviteByName({
 function EditDetails({ club, onSaved }: { club: ClubData; onSaved: (club: ClubData) => void }) {
     const [name, setName] = useState(club.name)
     const [description, setDescription] = useState(club.description ?? "")
+    const [isPublic, setIsPublic] = useState(club.is_public)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const changed = name.trim() !== club.name || (description.trim() || null) !== club.description
+    const changed =
+        name.trim() !== club.name || (description.trim() || null) !== club.description || isPublic !== club.is_public
 
     const save = async (event: React.FormEvent) => {
         event.preventDefault()
         setSaving(true)
         setError(null)
         try {
-            onSaved(await squashApi.updateClub(club.id, { name: name.trim(), description: description.trim() || null }))
+            onSaved(
+                await squashApi.updateClub(club.id, {
+                    name: name.trim(),
+                    description: description.trim() || null,
+                    ...(isPublic !== club.is_public ? { is_public: isPublic } : {})
+                })
+            )
         } catch (err) {
             setError((err as Error).message)
         } finally {
@@ -195,6 +196,15 @@ function EditDetails({ club, onSaved }: { club: ClubData; onSaved: (club: ClubDa
                     maxLength={500}
                 />
             </label>
+            <label className="squash-club-public">
+                <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
+                <span>Public</span>
+            </label>
+            <p className="squash-muted">
+                {isPublic
+                    ? "Anyone can find it, with its name, description, home venue and managers, and ask to join. Its managers decide who joins. Who's in it, its matches and its ladder stay for members."
+                    : "Only those invited, or with its link, can join."}
+            </p>
             {error && <p className="error-message">{error}</p>}
             {changed && (
                 <button type="submit" disabled={saving || !name.trim()}>
@@ -230,6 +240,7 @@ export default function ClubPage() {
                 const manages = club.is_manager
                 const active = club.members.filter((member) => member.status === "active")
                 const invited = club.members.filter((member) => member.status === "invited")
+                const asking = club.members.filter((member) => member.status === "requested")
                 const managers = active.filter((member) => member.role === "manager").length
                 const archived = club.archived_at !== null
                 return (
@@ -241,6 +252,7 @@ export default function ClubPage() {
                             {[
                                 `${club.member_count} member${club.member_count === 1 ? "" : "s"}`,
                                 club.venue,
+                                club.is_public ? "Public" : null,
                                 archived ? "Archived: it takes no new matches" : null
                             ]
                                 .filter(Boolean)
@@ -295,6 +307,41 @@ export default function ClubPage() {
                                 </div>
                             )}
                         </section>
+
+                        {manages && asking.length > 0 && (
+                            <section className="squash-card">
+                                <h3 className="squash-card-title">Asking to join ({asking.length})</h3>
+                                <p className="squash-muted">
+                                    They found the club while it was public. Let them in and they're told; decline and
+                                    they aren't, and can ask again.
+                                </p>
+                                <ul className="squash-friend-list">
+                                    {asking.map((member) => (
+                                        <PlayerRow
+                                            key={member.player.id}
+                                            player={member.player}
+                                            when={member.requested_at ?? undefined}
+                                        >
+                                            <ActionButton
+                                                label="Let in"
+                                                busyLabel="Letting in..."
+                                                onClick={async () =>
+                                                    setClub(await squashApi.letIntoClub(club.id, member.player.id))
+                                                }
+                                            />
+                                            <ActionButton
+                                                label="Decline"
+                                                busyLabel="Declining..."
+                                                onClick={async () => {
+                                                    await squashApi.declineToJoinClub(club.id, member.player.id)
+                                                    await refreshClub()
+                                                }}
+                                            />
+                                        </PlayerRow>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
 
                         <section className="squash-card">
                             <h3 className="squash-card-title">Members ({active.length})</h3>
@@ -395,7 +442,11 @@ export default function ClubPage() {
                                         <LinkCard clubId={club.id} />
                                     </>
                                 )}
-                                <EditDetails key={club.name + (club.description ?? "")} club={club} onSaved={setClub} />
+                                <EditDetails
+                                    key={club.name + (club.description ?? "") + club.is_public}
+                                    club={club}
+                                    onSaved={setClub}
+                                />
                                 <ActionButton
                                     label={archived ? "Bring it back" : "Archive the club"}
                                     busyLabel="Saving..."
