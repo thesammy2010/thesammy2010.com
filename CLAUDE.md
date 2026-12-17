@@ -111,10 +111,12 @@ squash group's pages under `/squash`. All of them talk to
   only you, friends and guests; the Friends page suggests friends of friends;
   and someone not in the group joins through an invite (`JoinThrough` in
   `Invite.tsx`, the API's `/invites/{code}/join`).
-- Clubs (the API's ADRs 0023 and 0024) are `/squash/clubs` (`Clubs.tsx`:
-  invitations, your clubs, Start a club), a club's page
+- Clubs (the API's ADRs 0023, 0024 and 0028) are `/squash/clubs` (`Clubs.tsx`:
+  invitations, your clubs, Start a club, and the public clubs to ask to
+  join), a club's page
   `/squash/clubs/:id` (`Club.tsx`: its ladder, matches and members, and for
-  its managers inviting, the link, roles and archiving) and its link
+  its managers inviting, letting in those asking, the link, roles, making it
+  public and archiving) and its link
   `/squash/clubs/join/:code` (`ClubJoin.tsx`, which also lets someone not
   yet in the group in). The match form's Club picker offers only the club's
   members and no guests; an edit sends `club_id` only when it's changed

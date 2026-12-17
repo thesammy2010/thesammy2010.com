@@ -70,7 +70,14 @@ export interface PlayerInput {
 
 // What each player can add only so many of in a day, in the order the API
 // gives them.
-export type LimitKind = "games" | "guests" | "matches" | "comments" | "friend_requests" | "club_invites"
+export type LimitKind =
+    | "games"
+    | "guests"
+    | "matches"
+    | "comments"
+    | "friend_requests"
+    | "club_invites"
+    | "club_join_requests"
 
 // One of a player's daily limits: their own (null for the usual), the one
 // that applies, and how many they've added in the last 24 hours.
@@ -587,6 +594,9 @@ export interface ClubSummary {
     role: ClubRole | null
     // Runs it: one of its managers, or a group admin
     is_manager: boolean
+    // How many are asking to join, for its managers; 0 for everyone else.
+    // Missing from an API from before public clubs
+    join_requests?: number
     created_at: string
     // Null while it's in use; archived, it takes nothing new
     archived_at: string | null
@@ -599,6 +609,8 @@ export interface ClubMember {
     status: ClubMemberStatus
     joined_at: string | null
     invited_at: string | null
+    // When they asked to join a public club, for its managers
+    requested_at?: string | null
 }
 
 export interface Club extends ClubSummary {
@@ -627,6 +639,7 @@ export interface ClubInput {
     name: string
     description: string | null
     venue_id: string | null
+    is_public?: boolean
 }
 
 // Only what's given changes; archived true archives it, false brings it back
@@ -634,6 +647,8 @@ export interface ClubUpdate {
     name?: string
     description?: string | null
     venue_id?: string | null
+    // Public, anyone signed in finds it and asks to join (the API's ADR 0028)
+    is_public?: boolean
     archived?: boolean
 }
 
@@ -655,6 +670,20 @@ export interface ClubLinkPreview {
     members: { name: string; picture_url: string | null; is_manager: boolean }[]
     shared_by: string | null
     is_member: boolean
+}
+
+// A public club as anyone signed in finds it: what it is and who runs it,
+// never its members or matches (the API's ADR 0028)
+export interface PublicClub extends ClubSummary {
+    managers: { name: string; picture_url: string | null; is_manager: boolean }[]
+    // Where the caller stands: active (in it), invited, requested, or null
+    status: ClubMemberStatus | null
+}
+
+// Asking to join: requested, or active for someone invited, which joins
+export interface ClubJoinRequest {
+    outcome: ClubMemberStatus
+    club: PublicClub
 }
 
 export type ClubJoinOutcome = "joined" | "already_member"
@@ -1126,6 +1155,19 @@ export const squashApi = {
         request<ClubLinkPreview>("GET", `/club-links/${encodeURIComponent(code)}/join`, "That link has expired"),
     joinClubAsNewcomer: (code: string) =>
         request<JoinedClub>("POST", `/club-links/${encodeURIComponent(code)}/join`, "Failed to join the club"),
+    // Public clubs by name, or one home venue's
+    publicClubs: (venueId?: string) =>
+        request<PublicClub[]>("GET", "/clubs/public", "Failed to load the public clubs", {
+            query: { venue_id: venueId }
+        }),
+    // Asks a public club's managers to let you in; leaveClub withdraws it
+    askToJoinClub: (id: string) =>
+        request<ClubJoinRequest>("POST", `/clubs/${id}/join-requests`, "Failed to ask to join"),
+    // For its managers: let in, telling them, or decline, not telling them
+    letIntoClub: (id: string, playerId: string) =>
+        request<Club>("POST", `/clubs/${id}/join-requests/${playerId}`, "Failed to let them in"),
+    declineToJoinClub: (id: string, playerId: string) =>
+        request<void>("DELETE", `/clubs/${id}/join-requests/${playerId}`, "Failed to decline them"),
     // The club's own ladder, from its matches alone; provisional ratings
     // included, marked
     clubRatings: (id: string, format?: MatchFormat) =>

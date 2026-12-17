@@ -18,7 +18,8 @@ const LABELS: Record<LimitKind, string> = {
     matches: "Matches",
     comments: "Comments",
     friend_requests: "Friend requests",
-    club_invites: "Club invites"
+    club_invites: "Club invites",
+    club_join_requests: "Requests to join clubs"
 }
 
 // A kind from an API newer than this page, by its own name
