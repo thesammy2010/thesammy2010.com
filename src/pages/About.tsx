@@ -2,7 +2,7 @@ import React from "react"
 import { Link } from "react-router-dom"
 
 import { useCanAccess } from "../roles"
-import { useSquashAccess } from "../components/squash/api"
+import { SQUASH_URL } from "../configs"
 import "./About.css"
 
 const WEBSITE_STACK = ["React", "TypeScript", "React Router", "Google Sign-In", "GitHub Pages"]
@@ -14,8 +14,6 @@ export default function About() {
     const canSeeFinance = useCanAccess("GET", "/finance/transactions")
     // Go Heavier is admin-only for now too.
     const canSeeGoHeavier = useCanAccess("GET", "/go-heavier/sessions")
-    // Squash is for the group's players, so it's shown to them alone too.
-    const canSeeSquash = useSquashAccess().status === "member"
 
     return (
         <div className="about-page">
@@ -29,7 +27,7 @@ export default function About() {
 
             <section className="about-section">
                 <h2>What's here</h2>
-                {!canSeeGoHeavier && !canSeeSquash && !canSeeFinance && (
+                {!canSeeGoHeavier && !canSeeFinance && (
                     <p className="about-note">
                         Each section here is private to the people it's for. Sign in to see the ones you can use.
                     </p>
@@ -47,18 +45,17 @@ export default function About() {
                             </span>
                         </Link>
                     )}
-                    {canSeeSquash && (
-                        <Link to="/squash" className="about-card">
-                            <span className="about-card-icon">🎾</span>
-                            <span className="about-card-body">
-                                <span className="about-card-title">Squash</span>
-                                <span className="about-card-text">
-                                    Matches with friends, scored point by point from a phone at the court, with
-                                    everyone's record and head-to-heads.
-                                </span>
+                    {/* On a site of its own, where anyone can ask to join */}
+                    <a href={SQUASH_URL} className="about-card">
+                        <span className="about-card-icon">🎾</span>
+                        <span className="about-card-body">
+                            <span className="about-card-title">Squash</span>
+                            <span className="about-card-text">
+                                Matches with friends, scored point by point from a phone at the court, with
+                                everyone's record and head-to-heads.
                             </span>
-                        </Link>
-                    )}
+                        </span>
+                    </a>
                     {canSeeFinance && (
                         <Link to="/finance" className="about-card">
                             <span className="about-card-icon">💷</span>
@@ -105,8 +102,8 @@ export default function About() {
                 <h2>Privacy and contact</h2>
                 <p className="about-note">
                     What's kept about you when you sign in, here or in How2Squash, and how to have it removed, is in the{" "}
-                    <Link to="/privacy">privacy policy</Link>, and help with How2Squash is on its{" "}
-                    <Link to="/support">support page</Link>. For anything else, email{" "}
+                    <a href={`${SQUASH_URL}/privacy`}>privacy policy</a>, and help with How2Squash is on its{" "}
+                    <a href={`${SQUASH_URL}/support`}>support page</a>. For anything else, email{" "}
                     <a href="mailto:contact@mail.thesammy2010.com?subject=Hey, I saw your website">
                         contact@mail.thesammy2010.com
                     </a>

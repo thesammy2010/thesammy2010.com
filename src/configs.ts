@@ -56,3 +56,7 @@ export class ApiError extends Error {
         this.status = status
     }
 }
+
+// Where How2Squash's website is, which thesammy2010.com/squash moved to
+// (squash.thesammy2010.com). Its paths are the old ones without /squash.
+export const SQUASH_URL = process.env.REACT_APP_SQUASH_URL || "https://squash.thesammy2010.com"

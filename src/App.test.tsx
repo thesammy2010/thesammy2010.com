@@ -17,6 +17,10 @@ describe("App", () => {
         expect(screen.getByRole("link", { name: /about/i })).toHaveAttribute("href", "/about")
         expect(screen.queryByRole("link", { name: /go heavier/i })).not.toBeInTheDocument()
         expect(screen.queryByRole("link", { name: /finance/i })).not.toBeInTheDocument()
-        expect(screen.queryByRole("link", { name: /squash/i })).not.toBeInTheDocument()
+        // Squash is on a site of its own, where anyone can ask to join
+        expect(screen.getByRole("link", { name: /^squash$/i })).toHaveAttribute(
+            "href",
+            "https://squash.thesammy2010.com"
+        )
     })
 })

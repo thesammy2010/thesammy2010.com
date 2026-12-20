@@ -1,14 +1,12 @@
-import React, { lazy, Suspense } from "react"
+import React from "react"
 import { GoogleOAuthProvider } from "@react-oauth/google"
 import "./App.css"
 
 import NavBar from "./components/NavBar"
-import PageHead from "./components/PageHead"
+import SquashRedirect from "./components/SquashRedirect"
 import Home from "./pages/Home"
 import About from "./pages/About"
 import NotFound from "./pages/NotFound"
-import Privacy from "./pages/Privacy"
-import Support from "./pages/Support"
 
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import GoHeavier from "./pages/GoHeavier"
@@ -28,7 +26,6 @@ import SessionEffort from "./pages/go_heavier/SessionEffort"
 import EffortTrends from "./pages/go_heavier/EffortTrends"
 import Admin from "./pages/Admin"
 import ProvisionUser from "./pages/admin/ProvisionUser"
-import SquashRequests from "./pages/admin/SquashRequests"
 import Users from "./pages/admin/Users"
 import Finance from "./pages/Finance"
 import Transactions from "./pages/finance/Transactions"
@@ -38,37 +35,13 @@ import Budgets from "./pages/finance/Budgets"
 import Manage from "./pages/finance/Manage"
 import Recurring from "./pages/finance/Recurring"
 import Merchants from "./pages/finance/Merchants"
-import Squash from "./pages/Squash"
-import MatchDetail from "./pages/squash/MatchDetail"
-import GameDetail from "./pages/squash/GameDetail"
-import SquashGames from "./pages/squash/Games"
-import SquashFeedback from "./pages/squash/Feedback"
-import SquashLimits from "./pages/squash/Limits"
-import SquashFriends from "./pages/squash/Friends"
-import SquashClubs from "./pages/squash/Clubs"
-import SquashClub from "./pages/squash/Club"
-import SquashClubJoin from "./pages/squash/ClubJoin"
-import SquashInvite from "./pages/squash/Invite"
-import SquashClaim from "./pages/squash/Claim"
-import SquashHome from "./pages/squash/Home"
-import SquashHowItWorks from "./pages/squash/HowItWorks"
-import SquashPlayers from "./pages/squash/Players"
-import PlayerDetail from "./pages/squash/PlayerDetail"
-import Rivalry from "./pages/squash/Rivalry"
-import CompareAchievements from "./pages/squash/Achievements"
-import SquashStats from "./pages/squash/Stats"
 import { GOOGLE_CLIENT_ID } from "./configs"
-
-// Loaded when it's opened: its formulas need KaTeX, too big to make every
-// visitor download
-const HowEloWorks = lazy(() => import("./pages/squash/HowEloWorks"))
 
 const App: React.FC = () => {
     return (
         <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
             <div>
                 <BrowserRouter>
-                    <PageHead />
                     <NavBar />
                     <Routes>
                         <Route path="/" element={<Home />} />
@@ -95,41 +68,17 @@ const App: React.FC = () => {
                         <Route path="/finance/manage" element={<Manage />} />
                         <Route path="/finance/recurring" element={<Recurring />} />
                         <Route path="/finance/merchants" element={<Merchants />} />
-                        <Route path="/squash" element={<SquashHome />} />
-                        <Route path="/squash/matches" element={<Squash />} />
-                        <Route path="/squash/games" element={<SquashGames />} />
-                        <Route path="/squash/feedback" element={<SquashFeedback />} />
-                        <Route path="/squash/limits" element={<SquashLimits />} />
-                        <Route path="/squash/friends" element={<SquashFriends />} />
-                        <Route path="/squash/clubs" element={<SquashClubs />} />
-                        <Route path="/squash/clubs/join/:code/*" element={<SquashClubJoin />} />
-                        <Route path="/squash/clubs/:id" element={<SquashClub />} />
-                        {/* With /* too, for a link with a message stuck on that has slashes in it */}
-                        <Route path="/squash/invite/:code/*" element={<SquashInvite />} />
-                        <Route path="/squash/claim/:code/*" element={<SquashClaim />} />
-                        <Route
-                            path="/squash/elo"
-                            element={
-                                <Suspense fallback={null}>
-                                    <HowEloWorks />
-                                </Suspense>
-                            }
-                        />
-                        <Route path="/squash/how" element={<SquashHowItWorks />} />
-                        <Route path="/squash/matches/:id" element={<MatchDetail />} />
-                        <Route path="/squash/matches/:id/games/:number" element={<GameDetail />} />
-                        <Route path="/squash/players" element={<SquashPlayers />} />
-                        <Route path="/squash/players/:id" element={<PlayerDetail />} />
-                        <Route path="/squash/players/:id/vs/:opponentId" element={<Rivalry />} />
-                        <Route path="/squash/stats" element={<SquashStats />} />
-                        <Route path="/squash/achievements/compare" element={<CompareAchievements />} />
+                        {/* Squash moved to squash.thesammy2010.com, so its old links go on there */}
+                        <Route path="/squash/*" element={<SquashRedirect />} />
                         <Route path="/about" element={<About />} />
-                        <Route path="/privacy" element={<Privacy />} />
-                        <Route path="/support" element={<Support />} />
+                        {/* How2Squash's own pages moved there too */}
+                        <Route path="/privacy" element={<SquashRedirect />} />
+                        <Route path="/support" element={<SquashRedirect />} />
+                        <Route path="/how2squash/*" element={<SquashRedirect />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/admin/provision" element={<ProvisionUser />} />
                         <Route path="/admin/users" element={<Users />} />
-                        <Route path="/admin/squash-requests" element={<SquashRequests />} />
+                        <Route path="/admin/squash-requests" element={<SquashRedirect path="/squash/requests" />} />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
                 </BrowserRouter>

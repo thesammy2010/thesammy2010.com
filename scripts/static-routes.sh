@@ -1,12 +1,11 @@
 #!/bin/sh
-# Gives the pages linked from outside the site, such as the App Store's
-# support and privacy policy links, an index.html of their own in the build,
-# so GitHub Pages answers them with a 200. Anything else still goes through
-# 404.html, which shows the page but answers 404, which App Review can take
-# for a broken link.
+# Gives pages linked from outside the site an index.html of their own in the
+# build, so GitHub Pages answers them with a 200 rather than through
+# 404.html. Only /squash is left, whose page sends old links on to
+# squash.thesammy2010.com wherever Cloudflare's redirect doesn't.
 set -eu
 
-for route in support privacy squash; do
+for route in squash; do
     mkdir -p "build/$route"
     cp build/index.html "build/$route/index.html"
 done
