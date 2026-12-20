@@ -7,8 +7,6 @@ import SquashRedirect from "./components/SquashRedirect"
 import Home from "./pages/Home"
 import About from "./pages/About"
 import NotFound from "./pages/NotFound"
-import Privacy from "./pages/Privacy"
-import Support from "./pages/Support"
 
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import GoHeavier from "./pages/GoHeavier"
@@ -73,8 +71,10 @@ const App: React.FC = () => {
                         {/* Squash moved to squash.thesammy2010.com, so its old links go on there */}
                         <Route path="/squash/*" element={<SquashRedirect />} />
                         <Route path="/about" element={<About />} />
-                        <Route path="/privacy" element={<Privacy />} />
-                        <Route path="/support" element={<Support />} />
+                        {/* How2Squash's own pages moved there too */}
+                        <Route path="/privacy" element={<SquashRedirect />} />
+                        <Route path="/support" element={<SquashRedirect />} />
+                        <Route path="/how2squash/*" element={<SquashRedirect />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/admin/provision" element={<ProvisionUser />} />
                         <Route path="/admin/users" element={<Users />} />

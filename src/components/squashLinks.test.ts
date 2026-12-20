@@ -16,4 +16,10 @@ describe("squashUrlFor", () => {
             `${BASE}/invite/abc%20Be%20my%20friend`
         )
     })
+
+    it("keeps the path of the app's own pages", () => {
+        expect(squashUrlFor("/privacy", "", "", BASE)).toBe(`${BASE}/privacy`)
+        expect(squashUrlFor("/support", "", "", BASE)).toBe(`${BASE}/support`)
+        expect(squashUrlFor("/how2squash/", "", "", BASE)).toBe(`${BASE}/how2squash/`)
+    })
 })

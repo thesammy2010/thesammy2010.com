@@ -23,16 +23,11 @@ squash.thesammy2010.com. All of them talk to
   everything as TypeScript, so a new Markdown file needs adding to
   `.prettierignore`, as README.md and this file are.
 - Deploys go to GitHub Pages (`.github/workflows/gh-pages.yml`). Don't
-  deploy unless asked. Pages served from outside the site, such as `/support`
-  and `/privacy` for the App Store, get their own `index.html` in the build
+  deploy unless asked. Pages linked from outside the site, such as `/squash`, get their own `index.html` in the build
   (`scripts/static-routes.sh`, run as `postbuild`) so they answer 200 rather
   than going through `404.html`. Add a route there to give it one too.
-- `/how2squash/` is How2Squash's page for search engines and anyone
-  searching for the app: plain HTML in `public/how2squash/index.html`, not
-  React, so crawlers read it as it is, with the App Store link and Safari's
-  app banner. Keep it in step with the App Store listing (name "How2Squash:
-  Squash Tracker", subtitle "Friends score live on Watch"), leading with
-  both players scoring from their own watch. `public/sitemap.xml` lists it.
+- How2Squash's public pages (`/how2squash/`, `/privacy`, `/support`) moved
+  to squash.thesammy2010.com with the rest of squash, and redirect there.
 
 ## Finance (`/finance`)
 
@@ -59,8 +54,9 @@ squash.thesammy2010.com. All of them talk to
   thesammy2010.com/squash, so `public/.well-known/apple-app-site-association`
   stays here for the iPhone app to open them, as does `squash` in
   `scripts/static-routes.sh`.
-- `/how2squash/`, `/support` and `/privacy` stay here for now, as the App
-  Store links to them; they're to move to the squash site next.
+- `/how2squash/`, `/support` and `/privacy` moved too, keeping their paths
+  there; the About page links to them. The App Store's links to them here
+  redirect.
 
 ## Go Heavier (`/go-heavier`)
 

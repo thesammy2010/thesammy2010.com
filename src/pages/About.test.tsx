@@ -78,6 +78,6 @@ describe("About", () => {
     it("links to the privacy policy", () => {
         renderAbout()
 
-        expect(screen.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy")
+        expect(screen.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "https://squash.thesammy2010.com/privacy")
     })
 })
