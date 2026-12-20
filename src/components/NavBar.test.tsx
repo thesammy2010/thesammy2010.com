@@ -12,14 +12,9 @@ jest.mock("../roles", () => ({
     useIsAdmin: () => false
 }))
 
-let mockSquashAccess = "signedOut"
-jest.mock("./squash/api", () => ({
-    useSquashAccess: () => ({ status: mockSquashAccess })
-}))
 
 beforeEach(() => {
     mockCanAccess = true
-    mockSquashAccess = "signedOut"
 })
 
 function renderAt(path: string) {
@@ -77,17 +72,11 @@ describe("NavBar", () => {
         expect(screen.getByRole("link", { name: "About" })).toBeInTheDocument()
     })
 
-    // Signed in but not a player: squash is where they ask to join.
-    it.each(["member", "denied"])("offers squash to someone who's %s", (status) => {
-        mockSquashAccess = status
+    // Squash is a site of its own, open to anyone, where joining is asked for
+    it("links everyone to the squash site", () => {
+        mockCanAccess = false
         renderAt("/")
 
-        expect(screen.getByRole("link", { name: "Squash" })).toHaveAttribute("href", "/squash")
-    })
-
-    it("hides squash when signed out", () => {
-        renderAt("/")
-
-        expect(screen.queryByRole("link", { name: "Squash" })).not.toBeInTheDocument()
+        expect(screen.getByRole("link", { name: "Squash" })).toHaveAttribute("href", "https://squash.thesammy2010.com")
     })
 })

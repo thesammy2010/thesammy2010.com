@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { isSignedIn, useCanAccess, useIsAdmin } from "../roles"
 import AdminNavBar from "../components/admin/NavBar"
 import SignInPrompt from "../components/SignInPrompt"
+import { SQUASH_URL } from "../configs"
 import "./admin/AdminForms.css"
 import "./Admin.css"
 
@@ -44,13 +45,14 @@ export default function Admin() {
                                     </div>
                                 </Link>
                             )}
-                            <Link to="/admin/squash-requests" className="admin-card">
+                            {/* On the squash site now, with the rest of squash */}
+                            <a href={`${SQUASH_URL}/requests`} className="admin-card">
                                 <div className="admin-card-icon">🎾</div>
                                 <div className="admin-card-content">
                                     <div className="admin-card-title">Squash requests</div>
                                     <p className="admin-card-caption">Let in people who've asked to join squash</p>
                                 </div>
-                            </Link>
+                            </a>
                         </div>
                     </div>
                 ) : !isSignedIn() ? (

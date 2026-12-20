@@ -8,9 +8,6 @@ jest.mock("../roles", () => ({
     useCanAccess: () => mockCanAccess
 }))
 
-jest.mock("../components/squash/api", () => ({
-    useSquashAccess: () => ({ status: "signedOut" })
-}))
 
 function renderAbout() {
     render(
@@ -37,6 +34,12 @@ describe("About", () => {
 
         expect(screen.queryByRole("link", { name: /go heavier/i })).not.toBeInTheDocument()
         expect(screen.getByText(/sign in to see the ones you can use/i)).toBeInTheDocument()
+    })
+
+    it("links everyone to the squash site", () => {
+        renderAbout()
+
+        expect(screen.getByRole("link", { name: /squash/i })).toHaveAttribute("href", "https://squash.thesammy2010.com")
     })
 
     it("links through to Go Heavier for someone who can open it", () => {

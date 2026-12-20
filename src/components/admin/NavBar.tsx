@@ -5,8 +5,7 @@ import "./NavBar.css"
 const LINKS = [
     { to: "/admin", label: "🏠 Dashboard" },
     { to: "/admin/provision", label: "➕ Provision" },
-    { to: "/admin/users", label: "👥 Users" },
-    { to: "/admin/squash-requests", label: "🎾 Squash requests" }
+    { to: "/admin/users", label: "👥 Users" }
 ]
 
 export default function AdminNavBar() {

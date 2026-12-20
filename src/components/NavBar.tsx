@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 
 import { useCanAccess, useIsAdmin } from "../roles"
-import { useSquashAccess } from "./squash/api"
+import { SQUASH_URL } from "../configs"
 import SignIn from "./SignIn"
 import ThemeToggle from "./ThemeToggle"
 import "./NavBar.css"
@@ -16,11 +16,6 @@ export default function NavBar() {
     // Finance is personal data and every /finance route is admin-only, so the
     // link only shows for someone who can open it.
     const canSeeFinance = useCanAccess("GET", "/finance/transactions")
-    // Squash is for the group's players whatever their role, so it's shown
-    // from membership rather than from the access map, and to anyone signed
-    // in who isn't a player, since that's where they ask to join.
-    const squashAccess = useSquashAccess().status
-    const canSeeSquash = squashAccess === "member" || squashAccess === "denied"
     const [menuOpen, setMenuOpen] = useState(false)
 
     // A link tap should close the mobile menu rather than leave it open over
@@ -33,7 +28,6 @@ export default function NavBar() {
 
     const links = [
         ...(canSeeGoHeavier ? [{ to: "/go-heavier", label: "Go Heavier" }] : []),
-        ...(canSeeSquash ? [{ to: "/squash", label: "Squash" }] : []),
         ...(canSeeFinance ? [{ to: "/finance", label: "Finance" }] : []),
         { to: "/about", label: "About" },
         ...(isAdmin ? [{ to: "/admin", label: "🔧 Admin" }] : [])
@@ -63,6 +57,8 @@ export default function NavBar() {
                             {link.label}
                         </Link>
                     ))}
+                    {/* A site of its own, open to anyone, where joining is asked for */}
+                    <a href={SQUASH_URL}>Squash</a>
                 </div>
 
                 <ThemeToggle />
