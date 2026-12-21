@@ -1,4 +1,4 @@
-// Tracks the signed-in user's role and the API's endpoint -> minimum-role
+// Tracks the signed-in user's roles and the API's endpoint -> minimum-role
 // map, so the UI can decide what to render without guessing what the
 // backend will accept. Mirrors the token-outside-React-state pattern in
 // auth.ts: plain functions (canAccess) work in class components, hooks are
@@ -19,6 +19,13 @@ const ROLE_RANK: Record<UserRole, number> = {
     admin: 4
 }
 
+// Each project has its own role, named by the first part of its routes'
+// paths, so being an admin of one says nothing about another. The account's
+// own role only decides who manages users.
+export type Project = "go-heavier" | "finance" | "squash"
+export type ProjectRoles = Partial<Record<Project, UserRole>>
+const PROJECTS: Project[] = ["go-heavier", "finance", "squash"]
+
 // Keyed by path template as FastAPI declares it (e.g.
 // "/go-heavier/exercises/{exercise_id}") then HTTP method. A null role
 // means the endpoint needs no auth at all; a missing method/path means we
@@ -26,6 +33,9 @@ const ROLE_RANK: Record<UserRole, number> = {
 type EndpointRoles = Record<string, Record<string, UserRole | null>>
 
 let role: UserRole | null = null
+// null until loaded, or from an API from before roles were per project, when
+// the account's role went for everything
+let projectRoles: ProjectRoles | null = null
 let ownUserId: string | null = null
 let endpointRoles: EndpointRoles | null = null
 const changeListeners = new Set<() => void>()
@@ -39,18 +49,19 @@ let accessReady = false
 const readyListeners = new Set<() => void>()
 
 function notify(): void {
-    changeListeners.forEach(listener => listener())
+    changeListeners.forEach((listener) => listener())
 }
 
 function markAccessReady(): void {
     if (!accessReady) {
         accessReady = true
-        readyListeners.forEach(listener => listener())
+        readyListeners.forEach((listener) => listener())
     }
 }
 
-function setRole(next: UserRole | null): void {
+function setRole(next: UserRole | null, nextProjects: ProjectRoles | null = null): void {
     role = next
+    projectRoles = nextProjects
     notify()
 }
 
@@ -73,7 +84,7 @@ async function fetchRole(): Promise<void> {
             return
         }
         const data = await response.json()
-        setRole(data.role ?? null)
+        setRole(data.role ?? null, data.roles ?? null)
         setOwnUserId(data.id ?? null)
     } catch (error) {
         console.error("Failed to fetch user role", error)
@@ -95,7 +106,7 @@ async function fetchEndpointRoles(): Promise<void> {
 
 // A signed-out visitor has no role and /endpoints requires a valid token
 // (see its API docstring), so both reset together on sign-out.
-subscribeToken(token => {
+subscribeToken((token) => {
     if (token) {
         Promise.all([fetchRole(), fetchEndpointRoles()]).finally(markAccessReady)
     } else {
@@ -113,11 +124,7 @@ if (getToken()) {
 }
 
 function pathSegments(path: string): string[] {
-    return path
-        .replace(API_URL, "")
-        .split("?")[0]
-        .split("/")
-        .filter(Boolean)
+    return path.replace(API_URL, "").split("?")[0].split("/").filter(Boolean)
 }
 
 function matchesTemplate(actual: string[], template: string[]): boolean {
@@ -144,8 +151,27 @@ function requiredRole(method: string, path: string): UserRole | null | undefined
     return undefined
 }
 
+// The signed-in user's role in a project, or their account's for none. An
+// API from before roles were per project gives only the account's.
+export function getRole(project?: Project): UserRole | null {
+    if (!role) {
+        return null
+    }
+    if (!project || !projectRoles) {
+        return role
+    }
+    return projectRoles[project] ?? "guest"
+}
+
+// The project a path is in, from its first part, if any.
+export function projectOf(path: string): Project | undefined {
+    const first = pathSegments(path)[0]
+    return PROJECTS.find((project) => project === first)
+}
+
 // Whether the signed-in user can call `method path` on the API, per the
-// role the backend itself reports for that endpoint. Fails closed: unknown
+// role the backend itself reports for that endpoint, in the project its path
+// is in. Fails closed: unknown
 // endpoints and an unloaded /endpoints map both read as "no access" rather
 // than showing an affordance that would 401/403 when used.
 export function canAccess(method: string, path: string): boolean {
@@ -156,10 +182,11 @@ export function canAccess(method: string, path: string): boolean {
     if (min === null) {
         return true
     }
-    if (!role) {
+    const mine = getRole(projectOf(path))
+    if (!mine) {
         return false
     }
-    return ROLE_RANK[role] >= ROLE_RANK[min]
+    return ROLE_RANK[mine] >= ROLE_RANK[min]
 }
 
 export function getUserRole(): UserRole | null {
@@ -209,7 +236,7 @@ export function subscribeAccess(listener: () => void): () => void {
 
 export function useCanAccess(method: string, path: string): boolean {
     const [, forceRender] = useState(0)
-    useEffect(() => subscribeAccess(() => forceRender(n => n + 1)), [])
+    useEffect(() => subscribeAccess(() => forceRender((n) => n + 1)), [])
     return canAccess(method, path)
 }
 
@@ -225,6 +252,14 @@ export function useOwnUserId(): string | null {
     return current
 }
 
-export function useIsAdmin(): boolean {
-    return useUserRole() === "admin"
+export function useRole(project?: Project): UserRole | null {
+    const [current, setCurrent] = useState(() => getRole(project))
+    useEffect(() => subscribeAccess(() => setCurrent(getRole(project))), [project])
+    return current
+}
+
+// An admin of a project, such as "squash" for running the group, or with
+// none, of the account: who manages users.
+export function useIsAdmin(project?: Project): boolean {
+    return useRole(project) === "admin"
 }
