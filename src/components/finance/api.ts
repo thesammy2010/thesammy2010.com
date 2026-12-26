@@ -8,13 +8,7 @@ import { API_URL, ApiError, PERMISSION_DENIED_MESSAGE } from "../../configs"
 import { apiFetch } from "../../auth"
 import { isAccessReady, isSignedIn, subscribeAccessReady, useCanAccess } from "../../roles"
 
-export type PaymentMethodKind =
-    | "credit_card"
-    | "debit_card"
-    | "cash"
-    | "shared_expense"
-    | "transit_card"
-    | "other"
+export type PaymentMethodKind = "credit_card" | "debit_card" | "cash" | "shared_expense" | "transit_card" | "other"
 
 export type TimeOfDay = "morning" | "afternoon" | "evening" | "night" | "online"
 
@@ -266,6 +260,10 @@ export interface AccountInput {
     counts_in_net_worth: boolean
     secured_on_id: string | null
     deposit_gbp: number | null
+    // Where a property is and its type, for what others like it sell for.
+    // Missing from an API from before it had them.
+    area?: string | null
+    home_type?: HomeType | null
     closed_on: string | null
 }
 
@@ -352,6 +350,59 @@ export interface NetWorthPoint {
     change_gbp: number | null
     paid_in_gbp: number | null
     growth_gbp: number | null
+}
+
+// A property at the end of a month, what's paid and received being to date.
+// The API's PropertyPoint says what each is and when it's null.
+export interface PropertyPoint {
+    as_of: string
+    value_gbp: number
+    owed_gbp: number
+    equity_gbp: number
+    loan_to_value_percent: number
+    paid_gbp: number | null
+    repaid_gbp: number | null
+    interest_gbp: number | null
+    rent_gbp: number
+    put_in_gbp: number | null
+    return_gbp: number | null
+    annual_rent_gbp: number | null
+    rental_yield_percent: number | null
+}
+
+export type HomeType = "detached" | "semi_detached" | "terraced" | "flat"
+
+export interface AreaPricePoint {
+    as_of: string
+    average_gbp: number
+    change_percent: number | null
+}
+
+export interface AreaPrices {
+    area: string
+    home_type: HomeType
+    points: AreaPricePoint[]
+}
+
+export interface RatePoint {
+    as_of: string
+    rate_percent: number
+}
+
+export interface MortgageRates {
+    bank_rate: RatePoint[]
+    fixed_5_year_60_ltv: RatePoint[]
+    fixed_5_year_75_ltv: RatePoint[]
+}
+
+export interface RentInput {
+    received_on: string
+    amount_gbp: number
+}
+
+export interface Rent extends RentInput {
+    id: string
+    account_id: string
 }
 
 export interface MigrationResult {
@@ -446,7 +497,8 @@ export const financeApi = {
         request<Transaction[]>("GET", "/transactions", "Failed to load transactions", {
             query: { ...filters, page }
         }),
-    transaction: (id: string) => request<TransactionDetail>("GET", `/transactions/${id}`, "Failed to load the transaction"),
+    transaction: (id: string) =>
+        request<TransactionDetail>("GET", `/transactions/${id}`, "Failed to load the transaction"),
     createTransaction: (body: TransactionInput) =>
         request<Transaction>("POST", "/transactions", "Failed to save the transaction", { body }),
     updateTransaction: (id: string, body: TransactionInput) =>
@@ -460,7 +512,8 @@ export const financeApi = {
 
     monthly: (year: number, month: number) =>
         request<MonthlyStats>("GET", "/stats/monthly", "Failed to load the month", { query: { year, month } }),
-    yearly: (year: number) => request<YearlyStats>("GET", "/stats/yearly", "Failed to load the year", { query: { year } }),
+    yearly: (year: number) =>
+        request<YearlyStats>("GET", "/stats/yearly", "Failed to load the year", { query: { year } }),
     merchantStats: (query: { after?: string; before?: string; limit?: number }) =>
         request<MerchantStats>("GET", "/stats/merchants", "Failed to load merchants", { query }),
     yearOnYear: (year: number, month: number) =>
@@ -474,8 +527,7 @@ export const financeApi = {
     netWorthHistory: () =>
         request<{ points: NetWorthPoint[] }>("GET", "/net-worth/history", "Failed to load net worth's history"),
     accounts: () => request<Account[]>("GET", "/accounts", "Failed to load accounts"),
-    createAccount: (body: AccountInput) =>
-        request<Account>("POST", "/accounts", "Failed to add the account", { body }),
+    createAccount: (body: AccountInput) => request<Account>("POST", "/accounts", "Failed to add the account", { body }),
     updateAccount: (id: string, body: AccountInput) =>
         request<Account>("PUT", `/accounts/${id}`, "Failed to save the account", { body }),
     deleteAccount: (id: string) => request<void>("DELETE", `/accounts/${id}`, "Failed to delete the account"),
@@ -491,6 +543,21 @@ export const financeApi = {
         request<Valuation>("PUT", `/accounts/${accountId}/valuations`, "Failed to save the valuation", { body }),
     deleteValuation: (accountId: string, id: string) =>
         request<void>("DELETE", `/accounts/${accountId}/valuations/${id}`, "Failed to delete the valuation"),
+
+    propertyHistory: (accountId: string) =>
+        request<{ points: PropertyPoint[] }>(
+            "GET",
+            `/accounts/${accountId}/property-history`,
+            "Failed to load how the property has done"
+        ),
+    areaPrices: (accountId: string) =>
+        request<AreaPrices>("GET", `/accounts/${accountId}/area-prices`, "Failed to load the area's prices"),
+    mortgageRates: () => request<MortgageRates>("GET", "/mortgage-rates", "Failed to load mortgage rates"),
+    rents: (accountId: string) => request<Rent[]>("GET", `/accounts/${accountId}/rents`, "Failed to load the rent"),
+    putRent: (accountId: string, body: RentInput) =>
+        request<Rent>("PUT", `/accounts/${accountId}/rents`, "Failed to save the rent", { body }),
+    deleteRent: (accountId: string, id: string) =>
+        request<void>("DELETE", `/accounts/${accountId}/rents/${id}`, "Failed to delete the rent"),
 
     runMigration: (body: { dry_run: boolean; after?: string; before?: string }) =>
         request<MigrationResult>("POST", "/migrations", "Failed to run the import", { body })

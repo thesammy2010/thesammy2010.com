@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 
-import { Account, AccountInput, AccountKind, financeApi, TaxWrapper } from "./api"
-import { ACCOUNT_KINDS, canBeSecured, parseMoney, TAX_WRAPPERS } from "./netWorth"
+import { Account, AccountInput, AccountKind, financeApi, HomeType, TaxWrapper } from "./api"
+import { ACCOUNT_KINDS, areaName, areaSlug, canBeSecured, HOME_TYPES, parseMoney, TAX_WRAPPERS } from "./netWorth"
 import "../go_heavier/LocationForm.css"
 import "./Finance.css"
 
@@ -22,6 +22,8 @@ export default function AccountForm({ accounts, account, onClose, onSaved }: Pro
     const [counts, setCounts] = useState(account?.counts_in_net_worth ?? true)
     const [securedOn, setSecuredOn] = useState(account?.secured_on_id ?? "")
     const [deposit, setDeposit] = useState(account?.deposit_gbp != null ? String(account.deposit_gbp) : "")
+    const [area, setArea] = useState(areaName(account?.area ?? ""))
+    const [homeType, setHomeType] = useState<HomeType | "">(account?.home_type ?? "")
     const [closedOn, setClosedOn] = useState(account?.closed_on ?? "")
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -49,6 +51,8 @@ export default function AccountForm({ accounts, account, onClose, onSaved }: Pro
             counts_in_net_worth: counts,
             secured_on_id: canBeSecured(kind) ? securedOn || null : null,
             deposit_gbp: kind === "property" ? depositGbp : null,
+            area: kind === "property" ? areaSlug(area) || null : null,
+            home_type: kind === "property" ? homeType || null : null,
             closed_on: closedOn || null
         }
         try {
@@ -138,6 +142,31 @@ export default function AccountForm({ accounts, account, onClose, onSaved }: Pro
                                 ))}
                             </select>
                         </label>
+                    )}
+                    {kind === "property" && (
+                        <div className="finance-form-row">
+                            <label>
+                                Council area
+                                <input
+                                    type="text"
+                                    value={area}
+                                    onChange={(e) => setArea(e.target.value)}
+                                    placeholder="To follow prices there"
+                                    maxLength={64}
+                                />
+                            </label>
+                            <label>
+                                Type of home
+                                <select value={homeType} onChange={(e) => setHomeType(e.target.value as HomeType | "")}>
+                                    <option value="">Not set</option>
+                                    {HOME_TYPES.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
                     )}
                     {kind === "property" && (
                         <label>
