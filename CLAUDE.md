@@ -40,6 +40,12 @@ squash.thesammy2010.com. All of them talk to
   and Tidy up merchants (`/finance/merchants`, from Manage) suggests
   merchants to merge (`merchantDuplicates.ts`, mirroring
   `MerchantDuplicates.swift`) by the API's `POST /merchants/{id}/merge`.
+- Net worth (`/finance/net-worth`, the API's ADR 0041) shows accounts and
+  what they come to, all of it the API's sums, with Update balances
+  (`/update`) to fill in several at once and a page an account
+  (`/accounts/:id`). Debts are typed as what's owed and sent negative
+  (`flipIfOwed` in `netWorth.ts`). The nav leaves it out for an API from
+  before it.
 
 ## Squash
 

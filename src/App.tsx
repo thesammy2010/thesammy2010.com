@@ -35,6 +35,9 @@ import Budgets from "./pages/finance/Budgets"
 import Manage from "./pages/finance/Manage"
 import Recurring from "./pages/finance/Recurring"
 import Merchants from "./pages/finance/Merchants"
+import NetWorth from "./pages/finance/NetWorth"
+import UpdateBalances from "./pages/finance/UpdateBalances"
+import AccountDetail from "./pages/finance/AccountDetail"
 import { GOOGLE_CLIENT_ID } from "./configs"
 
 const App: React.FC = () => {
@@ -68,6 +71,9 @@ const App: React.FC = () => {
                         <Route path="/finance/manage" element={<Manage />} />
                         <Route path="/finance/recurring" element={<Recurring />} />
                         <Route path="/finance/merchants" element={<Merchants />} />
+                        <Route path="/finance/net-worth" element={<NetWorth />} />
+                        <Route path="/finance/net-worth/update" element={<UpdateBalances />} />
+                        <Route path="/finance/net-worth/accounts/:id" element={<AccountDetail />} />
                         {/* Squash moved to squash.thesammy2010.com, so its old links go on there */}
                         <Route path="/squash/*" element={<SquashRedirect />} />
                         <Route path="/about" element={<About />} />

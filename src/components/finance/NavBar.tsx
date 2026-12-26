@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
+import { useCanAccess } from "../../roles"
 import "../go_heavier/NavBar.css"
 import "./Finance.css"
 
@@ -8,6 +9,7 @@ const LINKS = [
     { to: "/finance/transactions", label: "🧾 Transactions", exact: false },
     { to: "/finance/insights", label: "📈 Insights", exact: true },
     { to: "/finance/budgets", label: "🎯 Budgets", exact: true },
+    { to: "/finance/net-worth", label: "🏦 Net worth", exact: false },
     { to: "/finance/manage", label: "⚙️ Manage", exact: true }
 ]
 
@@ -16,6 +18,9 @@ const LINKS = [
 export default function FinanceNavBar() {
     const location = useLocation()
     const [menuOpen, setMenuOpen] = useState(false)
+    // An API from before net worth doesn't list it, so it isn't offered
+    const hasNetWorth = useCanAccess("GET", "/finance/net-worth")
+    const links = LINKS.filter((link) => link.to !== "/finance/net-worth" || hasNetWorth)
 
     // A link tap should close the mobile menu rather than leave it open over
     // the page it just navigated to.
@@ -40,7 +45,7 @@ export default function FinanceNavBar() {
                     {menuOpen ? "✕" : "☰"}
                 </button>
                 <nav className={`navbar-links ${menuOpen ? "open" : ""}`}>
-                    {LINKS.map((link) => (
+                    {links.map((link) => (
                         <Link key={link.to} to={link.to} className={isActive(link.to, link.exact) ? "active" : ""}>
                             {link.label}
                         </Link>

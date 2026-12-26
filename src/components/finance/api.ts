@@ -232,6 +232,128 @@ export interface MerchantMergeResult {
     transactions_moved: number
 }
 
+export type AccountKind =
+    | "current"
+    | "savings"
+    | "investment"
+    | "pension"
+    | "crypto"
+    | "property"
+    | "credit_card"
+    | "instalments"
+    | "shared_expense"
+    | "loan"
+    | "student_loan"
+    | "mortgage"
+
+export type AccountGroup =
+    | "cash"
+    | "investments"
+    | "pensions"
+    | "crypto"
+    | "property"
+    | "short_term_debt"
+    | "long_term_debt"
+
+export type TaxWrapper = "isa" | "lisa" | "sipp" | "other"
+
+export interface AccountInput {
+    provider: string
+    name: string
+    kind: AccountKind
+    tax_wrapper: TaxWrapper | null
+    is_liquid: boolean
+    counts_in_net_worth: boolean
+    secured_on_id: string | null
+    deposit_gbp: number | null
+    closed_on: string | null
+}
+
+export interface Account extends AccountInput {
+    id: string
+    created_at: string
+    updated_at: string
+}
+
+export interface BalanceInput {
+    account_id: string
+    // Negative when it's owed
+    amount_gbp: number
+    cash_gbp: number | null
+    // Everything paid in to date, not since the last balance
+    contributed_gbp: number | null
+}
+
+export interface Balance extends BalanceInput {
+    id: string
+    as_of: string
+    source: string
+}
+
+export interface ValuationInput {
+    as_of: string
+    source: string
+    amount_gbp: number
+}
+
+export interface Valuation extends ValuationInput {
+    id: string
+    account_id: string
+}
+
+export interface GroupTotal {
+    group: AccountGroup
+    total_gbp: number
+}
+
+export interface AccountWorth {
+    account_id: string
+    provider: string
+    name: string
+    kind: AccountKind
+    group: AccountGroup
+    counts_in_net_worth: boolean
+    amount_gbp: number
+    as_of: string
+    is_stale: boolean
+    cash_gbp: number | null
+    growth_gbp: number | null
+}
+
+export interface PropertyWorth {
+    account_id: string
+    name: string
+    value_gbp: number
+    owed_gbp: number
+    equity_gbp: number
+    deposit_gbp: number | null
+    gain_gbp: number | null
+    valuations: Valuation[]
+}
+
+export interface NetWorth {
+    as_of: string
+    total_gbp: number
+    excluded_gbp: number
+    liquid_gbp: number
+    tax_free_gbp: number
+    without_property_gbp: number
+    groups: GroupTotal[]
+    properties: PropertyWorth[]
+    accounts: AccountWorth[]
+}
+
+export interface NetWorthPoint {
+    as_of: string
+    total_gbp: number
+    liquid_gbp: number
+    without_property_gbp: number
+    groups: GroupTotal[]
+    change_gbp: number | null
+    paid_in_gbp: number | null
+    growth_gbp: number | null
+}
+
 export interface MigrationResult {
     dry_run: boolean
     ids_assigned: number
@@ -347,6 +469,28 @@ export const financeApi = {
         request<{ spends: UnusualSpend[] }>("GET", "/stats/unusual", "Failed to load unusual spends", { query }),
     breakdown: (query: { after?: string; before?: string; exclude_recurring?: boolean }) =>
         request<Breakdown>("GET", "/stats/breakdown", "Failed to load the breakdown", { query }),
+
+    netWorth: () => request<NetWorth>("GET", "/net-worth", "Failed to load net worth"),
+    netWorthHistory: () =>
+        request<{ points: NetWorthPoint[] }>("GET", "/net-worth/history", "Failed to load net worth's history"),
+    accounts: () => request<Account[]>("GET", "/accounts", "Failed to load accounts"),
+    createAccount: (body: AccountInput) =>
+        request<Account>("POST", "/accounts", "Failed to add the account", { body }),
+    updateAccount: (id: string, body: AccountInput) =>
+        request<Account>("PUT", `/accounts/${id}`, "Failed to save the account", { body }),
+    deleteAccount: (id: string) => request<void>("DELETE", `/accounts/${id}`, "Failed to delete the account"),
+    balances: (accountId: string) =>
+        request<Balance[]>("GET", `/accounts/${accountId}/balances`, "Failed to load the balances"),
+    putBalances: (body: { as_of: string; balances: BalanceInput[] }) =>
+        request<Balance[]>("PUT", "/balances", "Failed to save the balances", { body }),
+    deleteBalance: (accountId: string, asOf: string) =>
+        request<void>("DELETE", `/accounts/${accountId}/balances/${asOf}`, "Failed to delete the balance"),
+    valuations: (accountId: string) =>
+        request<Valuation[]>("GET", `/accounts/${accountId}/valuations`, "Failed to load the valuations"),
+    putValuation: (accountId: string, body: ValuationInput) =>
+        request<Valuation>("PUT", `/accounts/${accountId}/valuations`, "Failed to save the valuation", { body }),
+    deleteValuation: (accountId: string, id: string) =>
+        request<void>("DELETE", `/accounts/${accountId}/valuations/${id}`, "Failed to delete the valuation"),
 
     runMigration: (body: { dry_run: boolean; after?: string; before?: string }) =>
         request<MigrationResult>("POST", "/migrations", "Failed to run the import", { body })
