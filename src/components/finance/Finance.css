@@ -814,6 +814,16 @@ select.finance-input {
     margin-top: 32px;
 }
 
+.finance-legend {
+    margin: 12px 0;
+}
+
+.finance-legend-swatch {
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+}
+
 .finance-records {
     margin-top: 16px;
     max-height: 32rem;

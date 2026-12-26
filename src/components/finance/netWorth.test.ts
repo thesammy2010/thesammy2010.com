@@ -1,5 +1,7 @@
 import type { Account, AccountWorth, NetWorthPoint } from "./api"
 import {
+    areaName,
+    areaSlug,
     byGroup,
     changeOverYear,
     dayNumber,
@@ -7,6 +9,7 @@ import {
     formatAsOf,
     formatChange,
     parseMoney,
+    ratesOn,
     readDrafts
 } from "./netWorth"
 
@@ -102,4 +105,22 @@ it("compares with twelve months before, once there are that many", () => {
 
     expect(changeOverYear(points)).toBe(120)
     expect(changeOverYear(points.slice(1))).toBeNull()
+})
+
+describe("ratesOn", () => {
+    it("carries each rate forward until the next", () => {
+        const rates = [
+            { as_of: "2026-01-31", rate_percent: 4 },
+            { as_of: "2026-03-05", rate_percent: 4.5 }
+        ]
+        expect(ratesOn(["2026-01-30", "2026-01-31", "2026-02-28", "2026-03-31"], rates)).toEqual([null, 4, 4, 4.5])
+    })
+})
+
+describe("areaSlug", () => {
+    it("is how the price index has it", () => {
+        expect(areaSlug(" Kingston upon Hull ")).toBe("kingston-upon-hull")
+        expect(areaSlug("King's Lynn")).toBe("kings-lynn")
+        expect(areaName("kingston-upon-hull")).toBe("Kingston Upon Hull")
+    })
 })

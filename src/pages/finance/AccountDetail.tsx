@@ -2,7 +2,17 @@ import React, { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 
 import AccountForm from "../../components/finance/AccountForm"
-import { Account, Balance, financeApi, useFinanceLoad, Valuation } from "../../components/finance/api"
+import {
+    Account,
+    AreaPrices,
+    Balance,
+    financeApi,
+    MortgageRates,
+    PropertyPoint,
+    Rent,
+    useFinanceLoad,
+    Valuation
+} from "../../components/finance/api"
 import CloseAccount from "../../components/finance/CloseAccount"
 import FinancePage from "../../components/finance/FinancePage"
 import { formatDay, formatGBP, labelFor, today } from "../../components/finance/format"
@@ -16,13 +26,37 @@ import {
     TAX_WRAPPERS,
     tracksGrowth
 } from "../../components/finance/netWorth"
+import { LongerView, PropertyCharts, Rents } from "../../components/finance/PropertyHistory"
 import WorthChart from "../../components/finance/WorthChart"
+import { ApiError } from "../../configs"
 
 interface AccountData {
     account: Account
     accounts: Account[]
     balances: Balance[]
     valuations: Valuation[]
+    // Null for anything but a property
+    property: { points: PropertyPoint[]; rents: Rent[]; rates: MortgageRates | null; area: AreaPrices | null } | null
+}
+
+// Null from an API from before it had these, which leaves them off the page
+async function loadProperty(id: string): Promise<AccountData["property"]> {
+    try {
+        const [history, rents, rates, area] = await Promise.all([
+            financeApi.propertyHistory(id),
+            financeApi.rents(id),
+            // Someone else's figures, so the page does without if they're down
+            financeApi.mortgageRates().catch(() => null),
+            // or its area and type aren't set
+            financeApi.areaPrices(id).catch(() => null)
+        ])
+        return { points: history.points, rents, rates, area }
+    } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+            return null
+        }
+        throw err
+    }
 }
 
 // Records or corrects one day, so a balance with a mistake in it is fixed by
@@ -318,6 +352,13 @@ function Detail({ data, onChanged }: { data: AccountData; onChanged: () => void 
                     />
                 </div>
             )}
+            {data.property && (
+                <>
+                    <PropertyCharts points={data.property.points} rates={data.property.rates} />
+                    {data.property.area && <LongerView area={data.property.area} rates={data.property.rates} />}
+                    <Rents accountId={account.id} rents={data.property.rents} onChanged={onChanged} />
+                </>
+            )}
             <Records data={data} onChanged={onChanged} />
             {editing && (
                 <AccountForm
@@ -343,11 +384,12 @@ export default function AccountDetail() {
             throw new Error("There's no such account.")
         }
         const isProperty = account.kind === "property"
-        const [balances, valuations] = await Promise.all([
+        const [balances, valuations, property] = await Promise.all([
             isProperty ? [] : financeApi.balances(id),
-            isProperty ? financeApi.valuations(id) : []
+            isProperty ? financeApi.valuations(id) : [],
+            isProperty ? loadProperty(id) : null
         ])
-        return { account, accounts, balances, valuations }
+        return { account, accounts, balances, valuations, property }
     }, [id])
 
     return (

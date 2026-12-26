@@ -7,7 +7,9 @@ import type {
     AccountKind,
     AccountWorth,
     BalanceInput,
+    HomeType,
     NetWorthPoint,
+    RatePoint,
     TaxWrapper
 } from "./api"
 import { formatDayShort, formatGBPWhole, parseDay } from "./format"
@@ -33,6 +35,30 @@ export const TAX_WRAPPERS: { value: TaxWrapper; label: string }[] = [
     { value: "sipp", label: "SIPP" },
     { value: "other", label: "Tax free another way" }
 ]
+
+export const HOME_TYPES: { value: HomeType; label: string }[] = [
+    { value: "detached", label: "Detached" },
+    { value: "semi_detached", label: "Semi-detached" },
+    { value: "terraced", label: "Terraced" },
+    { value: "flat", label: "Flat or maisonette" }
+]
+
+// An area as the UK House Price Index has it in its addresses, from its name:
+// "Kingston upon Hull" is kingston-upon-hull. And near enough back again.
+export function areaSlug(name: string): string {
+    return name
+        .toLowerCase()
+        .replace(/['’.]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+}
+
+export function areaName(slug: string): string {
+    return slug
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ")
+}
 
 // In the order the API gives them
 export const ACCOUNT_GROUPS: { value: AccountGroup; label: string }[] = [
@@ -164,4 +190,13 @@ export function changeOverYear(points: NetWorthPoint[]): number | null {
     const last = points[points.length - 1]
     const before = points[points.length - 13]
     return last && before ? last.total_gbp - before.total_gbp : null
+}
+
+// The rate on each day, being the latest given by then, or null before the
+// first
+export function ratesOn(days: string[], rates: RatePoint[]): (number | null)[] {
+    return days.map((day) => {
+        const known = rates.filter((rate) => rate.as_of <= day)
+        return known.length ? known[known.length - 1].rate_percent : null
+    })
 }

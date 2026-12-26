@@ -44,7 +44,8 @@ squash.thesammy2010.com. All of them talk to
   what they come to, all of it the API's sums, with Update balances
   (`/update`) to fill in several at once and a page an account
   (`/accounts/:id`). Debts are typed as what's owed and sent negative
-  (`flipIfOwed` in `netWorth.ts`). The nav leaves it out for an API from
+  (`flipIfOwed` in `netWorth.ts`). A property's page has charts of how it's
+  done and its rent (`PropertyHistory.tsx`, the API's ADR 0043). The nav leaves it out for an API from
   before it.
 
 ## Squash
