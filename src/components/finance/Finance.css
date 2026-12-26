@@ -790,3 +790,108 @@ select.finance-input {
 .finance-header a.finance-secondary-button {
     text-decoration: none;
 }
+
+/* Net worth */
+.finance-header a.finance-primary-button,
+.finance-update-save a.finance-secondary-button {
+    text-decoration: none;
+}
+
+.finance-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 16px;
+}
+
+.finance-chart-head .top-list-title {
+    margin: 0;
+    flex: 1;
+}
+
+.finance-chart-note {
+    margin-top: 32px;
+}
+
+.finance-records {
+    margin-top: 16px;
+    max-height: 32rem;
+    overflow-y: auto;
+}
+
+.finance-update-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--theme-line-f0f0f0);
+}
+
+.finance-update-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Kept in reach, as the list of accounts is a long one */
+.finance-update-save {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    background: var(--theme-page);
+}
+
+.finance-update-save .error-message {
+    flex: 1;
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+    .finance-update-row {
+        flex-wrap: nowrap;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .finance-update-fields {
+        flex-shrink: 0;
+    }
+
+    /* Three boxes need a line of their own */
+    .finance-update-row-wide {
+        flex-wrap: wrap;
+    }
+
+    .finance-update-row-wide .finance-update-fields {
+        width: 100%;
+        flex-wrap: nowrap;
+    }
+
+    .finance-update-row-wide .finance-input-money {
+        flex: 1 1 0;
+        width: 0;
+    }
+}
+
+.finance-close-button {
+    padding: 0;
+    font-size: inherit;
+}
+
+.finance-update-row .finance-row-meta {
+    white-space: normal;
+}
+
+.finance-update-row .finance-confirm {
+    flex-wrap: wrap;
+    font-size: inherit;
+}
